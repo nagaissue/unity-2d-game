@@ -155,3 +155,26 @@
 - ゲームを企画から公開準備まで形にする全体活動は「制作」、プログラミングやUnity機能実装など技術作業は「開発」と使い分ける方針にした。
 - このプロジェクトの包括的な名称・文書タイトルでは「ゲーム制作」を基本とし、技術的な実装工程には「開発」を使用する。
 - `docs/GLOSSARY.md` を作成し、「用語」「定義」「備考」の3カラムで両語を定義した。
+
+### 11. 2026-12-08 プロジェクトデータ分析（没ゲーム Crash&Hop の資産）
+
+依頼: プロジェクト全体を分析。`_Archive_Crash&Hop/` は没ゲーム、ルートの `Assets/` は没ゲームで使っていたもの。
+
+#### 現状
+- Unity 6000.3.12f1 / URP 2D。`productName` は `MyProject01` のまま。入力は旧Input・新Input System併用（`activeInputHandler: 2`）。
+- ルート `Assets/` とアーカイブ `Assets/` はスクリプト・画像・Prefab が完全一致。違いは `SampleScene.unity`（ルート側は Main Camera のみの空シーンに戻っている）と `DefaultVolumeProfile.asset`。
+- `docs/` の企画書・仕様書は見出しのみで中身はほぼ未記入。HANDOVER で言及している `docs/REQUIREMENTS.md` は現存しない。
+- Cyber Room 24/7 用のコード・アセットはまだ存在しない（Raylib-cs 版の試作はこのリポジトリ外）。
+
+#### 没ゲームのコードで見つかった不具合（アーカイブのシーン設定込み）
+1. `PlayerController` 接地判定: `OnCollisionStay2D` で毎フレーム加算、`OnCollisionExit2D` では contacts が空で減算されない → 一度着地すると空中で無限ジャンプ可能。
+2. `GameSpeedManager` が GameManager と Ground の2か所にアタッチ → シングルトンの重複処理で片方の GameObject を `Destroy`（Ground が消える可能性）。
+3. 背景 `Image`（Canvas/UI）に `BackGroundMover` が付いているが SpriteRenderer が無い → `Start` で NullReferenceException、背景がスクロールしない。
+4. 背景(UV 0.1/s)と壁(GameSpeedManager 4u/s)で速度管理が二重。`SpriteSyncMover` はシーン未使用。
+5. README のコンセプトにある HP・ダメージ・ゴールは未実装。`WallSpawner` は毎回 Debug.Log を出す。
+6. `images2.jpg` は出典不明の画像（白縁あり）。再利用するなら権利確認が必要。
+
+#### 新作への流用判断
+- 流用可: URP 2D 設定、Input System Actions、`GameSpeedManager` 的な「速度/時間の一元管理」パターン、Sorting Layer 運用。
+- 流用不要: プレイヤー・壁・背景スクロール系スクリプトと画像（ジャンル違い）。
+- 新作開始前に `Assets/Scripts`, `images`, `Prefabs` の整理（アーカイブ済みなので削除可）、productName 変更、入力方式の統一を推奨。
