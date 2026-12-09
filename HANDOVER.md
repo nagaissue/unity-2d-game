@@ -178,3 +178,23 @@
 - 流用可: URP 2D 設定、Input System Actions、`GameSpeedManager` 的な「速度/時間の一元管理」パターン、Sorting Layer 運用。
 - 流用不要: プレイヤー・壁・背景スクロール系スクリプトと画像（ジャンル違い）。
 - 新作開始前に `Assets/Scripts`, `images`, `Prefabs` の整理（アーカイブ済みなので削除可）、productName 変更、入力方式の統一を推奨。
+
+### 12. 2026-12-09 方針転換: Cyber Room 24/7 を中止し Crash＆Hop(仮名) の制作を再開
+
+#### 決定
+- サイバーセキュリティ題材の「Cyber Room 24/7」の制作を中止し、没にしていたジャンプアクション「Crash＆Hop(仮名)」の制作に戻る。
+
+#### 理由
+- サイバーセキュリティをゲーム感覚で楽しめる形にする難易度が高く、ゲーム性と学習内容の方針がなかなか定まらなかった。
+- サークルでは C# を学びたい。シンプルで比較的メジャーなアクションゲームを作りながら C# を学ぶほうが目的に合う。
+
+#### 影響
+- `docs/project_proposal.md` と `docs/specification.md` は Cyber Room 24/7 向けの内容のため、Crash＆Hop 向けに書き直す(または退避する)必要がある。
+- Raylib-cs 版の Cyber Room 24/7 試作はリポジトリ外で作ったもので、push していないため現存しない。
+- ルート `Assets/` のスクリプト・画像・Prefab は Crash＆Hop のもの(セクション11参照)。ただしルートの `SampleScene.unity` は空なので、作業シーンはアーカイブ側から戻す必要がある。
+
+#### 次の候補(未着手)
+1. アーカイブの `SampleScene.unity` をルートに戻し、Unity で動く状態を確認する。
+2. セクション11の不具合(無限ジャンプ、GameSpeedManager の重複、背景の NullReferenceException など)を1つずつ直す。C# 学習を兼ねて、原因の理解から行う。
+3. README のコンセプトにある未実装機能(HP・ダメージ・ゴール・ゲームオーバー)を順に実装する。
+4. 企画書を Crash＆Hop 向けに書き直す。
