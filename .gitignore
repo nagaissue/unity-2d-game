@@ -12,8 +12,8 @@
 # Unity プロジェクト(ゲームごとに1フォルダー)
 !/CyberRoom24-7/
 !/CyberRoom24-7/**
-!/Crash-Hop/
-!/Crash-Hop/**
+!/CrashHop/
+!/CrashHop/**
 
 # ---- ここから下は、上で含めたフォルダーの中でも無視するもの ----
 

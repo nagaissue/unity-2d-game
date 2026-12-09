@@ -1,5 +1,11 @@
 ### 12. 2026-12-09
 
+#### Crash-Hop/ を CrashHop/ にリネーム
+
+- 変更したファイル: Crash-Hop/(CrashHop/ にリネーム、中身の変更なし)、.gitignore、README.md、HANDOVER.md
+- 内容: ユーザーの指示で `Crash-Hop/` フォルダーを `CrashHop/` にリネームした。`.gitignore` の管理対象パスと README.md のリンクを新しい名前に合わせて直した。
+- この記録より前の記述にある `Crash-Hop/` は旧パス。現在は `CrashHop/` にある。
+
 #### フォルダー構成の変更(ゲームごとに1フォルダー)と .gitignore の見直し
 
 - 変更したファイル: .gitignore、README.md、HANDOVER.md、ルートの Assets/ Packages/ ProjectSettings/ docs/(移動)、_Archive_Crash&Hop/(リネーム)
