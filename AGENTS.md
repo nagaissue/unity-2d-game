@@ -22,3 +22,12 @@ Claude Codeでリポジトリ内のファイルを編集したら、作業の最
 - 内容：編集履歴をHANDOVER.mdに記録するルールをCLAUDE.mdに追加
 - 次にやること：リポジトリの初期構成、第1章の問題作成
 ```
+
+## コミット
+
+ユーザーからコミットを指示されたら、Author と Committer の両方を `Claude [使用モデル] <noreply@anthropic.com>` にすること。
+
+- `[使用モデル]` にはコミット時に使っているモデル名を入れる（例：`Claude Opus 5.5 <noreply@anthropic.com>`）
+- git の `user.name` / `user.email` の設定には頼らず、コマンドで名前とメールアドレスを直接指定する
+  - 例：`git -c user.name="Claude Opus 5.5" -c user.email="noreply@anthropic.com" commit --author="Claude Opus 5.5 <noreply@anthropic.com>"`
+- コミットに含めるのは AI が編集したファイルだけにする
