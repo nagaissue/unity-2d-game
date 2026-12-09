@@ -1,37 +1,55 @@
-# Ignore everything by default
+# 既定ではすべて無視し、管理するファイル・フォルダーだけを再度含める
 *
 
-# Re-include only the files and folders that should be tracked
+# ルート直下のファイル
 !.gitignore
 !README.md
-!Assets/
-!Assets/**
-!Packages/
-!Packages/**
-!ProjectSettings/
-!ProjectSettings/**
+!AGENTS.md
+!CLAUDE.md
+!GEMINI.md
+!HANDOVER.md
 
-# Unity generated folders
-/Library/
-/Temp/
-/Obj/
-/Build/
-/Builds/
-/Logs/
-/UserSettings/
+# Unity プロジェクト(ゲームごとに1フォルダー)
+!/CyberRoom24-7/
+!/CyberRoom24-7/**
+!/Crash-Hop/
+!/Crash-Hop/**
 
-# IDE / OS files
+# ---- ここから下は、上で含めたフォルダーの中でも無視するもの ----
+
+# Unity が生成するフォルダー(各プロジェクト直下)
+/*/[Ll]ibrary/
+/*/[Tt]emp/
+/*/[Oo]bj/
+/*/[Bb]uild/
+/*/[Bb]uilds/
+/*/[Ll]ogs/
+/*/[Uu]ser[Ss]ettings/
+/*/[Mm]emoryCaptures/
+/*/[Rr]ecordings/
+
+# Unity / IDE が生成するファイル
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.tmp
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+
+# IDE / OS のファイル
+.vs/
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 *.swp
-
-# --- 2026/09/12
-!_Archive_Crash&Hop/
-!_Archive_Crash&Hop/**
-!docs/
-!docs/**
-!AGENTS.md
-!GEMINI.md
-!HANDOVER.md
