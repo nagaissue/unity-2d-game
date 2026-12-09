@@ -1,5 +1,16 @@
 ### 12. 2026-12-09
 
+#### フォルダー構成の変更(ゲームごとに1フォルダー)と .gitignore の見直し
+
+- 変更したファイル: .gitignore、README.md、HANDOVER.md、ルートの Assets/ Packages/ ProjectSettings/ docs/(移動)、_Archive_Crash&Hop/(リネーム)
+- 内容:
+  - ユーザーが、ルートの Assets/ Packages/ ProjectSettings/ docs/ を `CyberRoom24-7/` に移動した。中身はほぼ Crash＆Hop のデータのコピー。Claude が移動をコミットした(`2fd77bc`、内容の変更なし)。
+  - `_Archive_Crash&Hop/` を `Crash-Hop/` にリネームした(`6625a2a`、内容の変更なし)。
+  - `.gitignore` を新しい構成に合わせて書き直した(`f3fbac2`)。管理対象は `CyberRoom24-7/` と `Crash-Hop/`、ルートの md ファイル。Unity の生成フォルダー(Library/Temp/Logs/UserSettings など)は各プロジェクト直下で無視し、`*.csproj` / `*.sln` なども無視する。これまで無視されていた `CLAUDE.md` も管理対象にした。
+  - README.md の2つのリンク(Crash＆Hop の概要、企画書)を移動先に合わせて直した。
+- この記録より前のセクションにある `docs/...`、ルートの `Assets/`、`_Archive_Crash&Hop` は旧パス。現在はそれぞれ `CyberRoom24-7/docs/...`、`CyberRoom24-7/Assets/`、`Crash-Hop/` にある。
+- 未対応: `CLAUDE.md` は管理対象になったが未コミット(ユーザーのファイルのため)。リンク先が `.AGENTS.md` で切れている件も未対応。
+
 #### AGENTS.md にコミット名義のルールを追加
 
 - 変更したファイル: AGENTS.md、HANDOVER.md
