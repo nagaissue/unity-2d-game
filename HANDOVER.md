@@ -1,5 +1,13 @@
 ### 16. 2026-12-15
 
+#### README.md 2つと .gitignore の更新
+
+- 変更したファイル: CrashHop/README.md、README.md、.gitignore、HANDOVER.md
+- 内容:
+  - `CrashHop/README.md`: 目的・対象ユーザ・ゲームコンセプト・世界観を新しい方針に書き換えた。旧コンセプト(壁をかわすゲーム)は削除し、「現在の実装内容」は旧コンセプトのコードであることを明記した。分かっている不具合、`ToDo.md` へのリンク、Unity Hub で `CrashHop/` を開く手順、今後の予定の順番を追加した。ユーザーが先に削除していた「学校祭までに完成は間に合わなかった」の行は、削除したままにした。
+  - `README.md`(リポジトリ直下): 「2Dジャンプアクション」を新しいジャンルに直し、リポジトリの説明、ゲームごとのフォルダー構成の表(Unity Hub では各フォルダーを開く旨)、HANDOVER.md・AGENTS.md へのリンクを追加した。
+  - `.gitignore`: Unity 標準の無視設定のうち抜けていたもの(`.utmp/`、`ExportedObj/`、`Assets/Plugins/Editor/JetBrains*`、`*.pidb.meta`・`*.pdb.meta`・`*.mdb.meta`)を追加した。現在管理しているファイルへの影響はない。
+
 #### 宗派の設定
 
 - 変更したファイル: CrashHop/ToDo.md、HANDOVER.md

@@ -27,6 +27,9 @@
 /*/[Uu]ser[Ss]ettings/
 /*/[Mm]emoryCaptures/
 /*/[Rr]ecordings/
+/*/.utmp/
+/*/[Ee]xportedObj/
+/*/Assets/Plugins/Editor/JetBrains*
 
 # Unity / IDE が生成するファイル
 *.csproj
@@ -37,6 +40,9 @@
 *.pidb
 *.pdb
 *.mdb
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
 *.opendb
 *.VC.db
 *.tmp
