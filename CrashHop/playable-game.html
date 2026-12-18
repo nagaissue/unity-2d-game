@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crash＆Hop - 名もなき戦士</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            border: 2px solid #3a3a5a;
+            box-shadow: 0 0 30px rgba(100, 100, 200, 0.3);
+        }
+        canvas {
+            display: block;
+            background: #1a1a2e;
+            image-rendering: pixelated;
+        }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            font-size: 14px;
+        }
+        .health-bar {
+            width: 200px;
+            height: 20px;
+            background: #2a1a1a;
+            border: 2px solid #5a3a3a;
+            position: relative;
+        }
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #cd3333);
+            transition: width 0.2s;
+        }
+        .health-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 11px;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000;
+        }
+        #instructions {
+            margin-top: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        #instructions kbd {
+            background: #2a2a3a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #4a4a6a;
+        }
+        #title-screen, #game-over, #victory {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .hidden { display: none !important; }
+        h1 {
+            color: #c33;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px #000;
+            letter-spacing: 4px;
+        }
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background: #2a1a3a;
+            color: #e0e0e0;
+            border: 2px solid #5a3a7a;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: #3a2a4a;
+            border-color: #7a5a9a;
+        }
+        .story {
+            max-width: 500px;
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            line-height: 2;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game" width="800" height="450"></canvas>
+        <div id="ui">
+            <div class="health-bar">
+                <div class="health-fill" id="player-health" style="width: 100%"></div>
+                <div class="health-text" id="player-health-text">HP 100/100</div>
+            </div>
+            <div class="health-bar">
+                <div class="health-fill" id="boss-health" style="width: 100%"></div>
+                <div class="health-text" id="boss-health-text">太陽の守護者 300/300</div>
+            </div>
+        </div>
+
+        <div id="title-screen">
+            <h1>CRASH &amp; HOP</h1>
+            <div class="subtitle">— 名もなき戦士の哀歌 —</div>
+            <div class="story">
+                太陽・月・星を崇める三つの宗派が<br>
+                王の後継ぎをめぐって争った王国。<br><br>
+                各宗派が禁じられた秘術に手を出し、<br>
+                信者は怪物となり、王国は廃れた……<br><br>
+                どの宗派にも属さない、名もなき戦士。<br>
+                城下町を占拠する太陽の信者たちを倒せ。
+            </div>
+            <button class="btn" id="start-btn">戦いに臨む</button>
+        </div>
+
+        <div id="game-over" class="hidden">
+            <h1 style="color: #633;">DISABLED</h1>
+            <div class="subtitle">— 力尽きた —</div>
+            <button class="btn" id="retry-btn">もう一度</button>
+        </div>
+
+        <div id="victory" class="hidden">
+            <h1 style="color: #cc3;">VICTORY</h1>
+            <div class="subtitle">— 太陽の守護者を倒した —</div>
+            <button class="btn" id="again-btn">最初から</button>
+        </div>
+    </div>
+
+    <div id="instructions">
+        <kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> 移動 &nbsp;·&nbsp;
+        <kbd>Space</kbd> / <kbd>W</kbd> ジャンプ &nbsp;·&nbsp;
+        <kbd>J</kbd> / <kbd>Z</kbd> 攻撃
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        const GRAVITY = 0.5;
+        const keys = {};
+
+        document.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+        document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+        // ===== Game State =====
+        const game = {
+            state: 'title', // title, playing, gameover, victory
+            cameraX: 0,
+            worldWidth: 3000,
+            groundY: 380,
+            time: 0,
+            shakeTimer: 0,
+            hitStop: 0,
+        };
+
+        // ===== Player =====
+        const player = {
+            x: 100, y: game.groundY - 60,
+            width: 32, height: 60,
+            vx: 0, vy: 0,
+            speed: 4,
+            jumpPower: -12,
+            onGround: false,
+            facing: 1,
+            hp: 100, maxHp: 100,
+            attackTimer: 0,
+            attackCooldown: 0,
+            invincible: 0,
+            color: '#4a6fa5',
+        };
+
+        // ===== Enemies =====
+        let enemies = [];
+        let projectiles = [];
+        let particles = [];
+        let bloodParticles = [];
+
+        function spawnEnemies() {
+            enemies = [
+                // Cultists of the Sun - Castle Town
+                { x: 600, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
+                { x: 900, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
+                { x: 1200, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
+                { x: 1500, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
+                // Flying enemy
+                { x: 1800, y: 200, width: 40, height: 30, hp: 20, maxHp: 20, vx: -2, vy: 0, type: 'flyer', color: '#b8860b', state: 'fly', baseY: 200, hitFlash: 0 },
+                // Boss
+                { x: 2600, y: game.groundY - 100, width: 80, height: 100, hp: 300, maxHp: 300, vx: 0, type: 'boss', color: '#ff6b00', state: 'idle', attackTimer: 0, phase: 1, hitFlash: 0, name: '太陽の守護者' },
+            ];
+        }
+
+        // ===== Platforms =====
+        const platforms = [
+            { x: 0, y: game.groundY, width: 3000, height: 70, color: '#2a2a3a' },
+            { x: 400, y: 300, width: 120, height: 20, color: '#3a3a4a' },
+            { x: 700, y: 250, width: 100, height: 20, color: '#3a3a4a' },
+            { x: 1000, y: 320, width: 140, height: 20, color: '#3a3a4a' },
+            { x: 1400, y: 280, width: 100, height: 20, color: '#3a3a4a' },
+            { x: 1700, y: 220, width: 120, height: 20, color: '#3a3a4a' },
+            { x: 2100, y: 300, width: 150, height: 20, color: '#3a3a4a' },
+            { x: 2400, y: 260, width: 100, height: 20, color: '#3a3a4a' },
+        ];
+
+        // ===== Background decorations =====
+        const buildings = [
+            { x: 100, width: 80, height: 200, color: '#1a1a2a' },
+            { x: 250, width: 60, height: 150, color: '#1a1a2a' },
+            { x: 500, width: 100, height: 250, color: '#1a1a2a' },
+            { x: 800, width: 70, height: 180, color: '#1a1a2a' },
+            { x: 1100, width: 90, height: 220, color: '#1a1a2a' },
+            { x: 1500, width: 60, height: 160, color: '#1a1a2a' },
+            { x: 1900, width: 100, height: 240, color: '#1a1a2a' },
+            { x: 2300, width: 80, height: 200, color: '#1a1a2a' },
+            { x: 2700, width: 120, height: 280, color: '#1a1a2a' },
+        ];
+
+        // ===== Input Handling =====
+        function resetGame() {
+            player.x = 100;
+            player.y = game.groundY - 60;
+            player.vx = 0;
+            player.vy = 0;
+            player.hp = player.maxHp;
+            player.attackTimer = 0;
+            player.attackCooldown = 0;
+            player.invincible = 0;
+            game.cameraX = 0;
+            game.time = 0;
+            game.shakeTimer = 0;
+            game.hitStop = 0;
+            projectiles = [];
+            particles = [];
+            bloodParticles = [];
+            spawnEnemies();
+            updateHealthUI();
+        }
+
+        function startGame() {
+            resetGame();
+            game.state = 'playing';
+            document.getElementById('title-screen').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('victory').classList.add('hidden');
+        }
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('retry-btn').addEventListener('click', startGame);
+        document.getElementById('again-btn').addEventListener('click', startGame);
+
+        // ===== Helper Functions =====
+        function rectsOverlap(a, b) {
+            return a.x < b.x + b.width &&
+                   a.x + a.width > b.x &&
+                   a.y < b.y + b.height &&
+                   a.y + a.height > b.y;
+        }
+
+        function spawnBlood(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                bloodParticles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: -Math.random() * 6 - 2,
+                    life: 30 + Math.random() * 20,
+                    size: 2 + Math.random() * 3,
+                    color: color || '#8b0000',
+                });
+            }
+        }
+
+        function spawnParticles(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4,
+                    life: 20 + Math.random() * 15,
+                    size: 1 + Math.random() * 2,
+                    color,
+                });
+            }
+        }
+
+        function updateHealthUI() {
+            const playerHealth = document.getElementById('player-health');
+            const playerHealthText = document.getElementById('player-health-text');
+            const boss = enemies.find(e => e.type === 'boss');
+            const bossHealth = document.getElementById('boss-health');
+            const bossHealthText = document.getElementById('boss-health-text');
+
+            playerHealth.style.width = (player.hp / player.maxHp * 100) + '%';
+            playerHealthText.textContent = `HP ${Math.max(0, player.hp)}/${player.maxHp}`;
+
+            if (boss) {
+                bossHealth.style.width = (boss.hp / boss.maxHp * 100) + '%';
+                bossHealthText.textContent = `${boss.name} ${Math.max(0, boss.hp)}/${boss.maxHp}`;
+            }
+        }
+
+        // ===== Update =====
+        function update() {
+            if (game.state !== 'playing') return;
+            if (game.hitStop > 0) { game.hitStop--; return; }
+
+            game.time++;
+            if (game.shakeTimer > 0) game.shakeTimer--;
+
+            // --- Player Update ---
+            const left = keys['a'] || keys['arrowleft'];
+            const right = keys['d'] || keys['arrowright'];
+            const jump = keys[' '] || keys['w'] || keys['arrowup'];
+            const attack = keys['j'] || keys['z'];
+
+            player.vx = 0;
+            if (left) { player.vx = -player.speed; player.facing = -1; }
+            if (right) { player.vx = player.speed; player.facing = 1; }
+
+            if (jump && player.onGround) {
+                player.vy = player.jumpPower;
+                player.onGround = false;
+            }
+
+            player.vy += GRAVITY;
+            player.x += player.vx;
+            player.y += player.vy;
+
+            // Ground collision
+            player.onGround = false;
+            for (const p of platforms) {
+                if (player.x + player.width > p.x && player.x < p.x + p.width) {
+                    if (player.y + player.height >= p.y && player.y + player.height - player.vy <= p.y + 10 && player.vy >= 0) {
+                        player.y = p.y - player.height;
+                        player.vy = 0;
+                        player.onGround = true;
+                    }
+                }
+            }
+
+            // World bounds
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > game.worldWidth) player.x = game.worldWidth - player.width;
+            if (player.y > canvas.height) {
+                player.hp = 0;
+            }
+
+            // Attack
+            if (player.attackCooldown > 0) player.attackCooldown--;
+            if (attack && player.attackCooldown <= 0) {
+                player.attackTimer = 15;
+                player.attackCooldown = 25;
+                // Hit enemies in range
+                const attackBox = {
+                    x: player.facing === 1 ? player.x + player.width : player.x - 50,
+                    y: player.y + 10,
+                    width: 50,
+                    height: 40,
+                };
+                for (const e of enemies) {
+                    if (e.hp > 0 && rectsOverlap(attackBox, e)) {
+                        e.hp -= 15;
+                        e.hitFlash = 10;
+                        game.hitStop = 3;
+                        game.shakeTimer = 5;
+                        spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 8);
+                        spawnParticles(e.x + e.width / 2, e.y + e.height / 2, 5, '#ffcc00');
+                        if (e.hp <= 0) {
+                            spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 20, '#5a0000');
+                        }
+                    }
+                }
+                updateHealthUI();
+            }
+            if (player.attackTimer > 0) player.attackTimer--;
+            if (player.invincible > 0) player.invincible--;
+
+            // --- Enemy Update ---
+            for (const e of enemies) {
+                if (e.hp <= 0) continue;
+                if (e.hitFlash > 0) e.hitFlash--;
+
+                const distToPlayer = player.x - e.x;
+
+                if (e.type === 'cultist') {
+                    // Simple AI: chase player when close
+                    if (Math.abs(distToPlayer) < 300 && Math.abs(distToPlayer) > 50) {
+                        e.vx = distToPlayer > 0 ? 1.5 : -1.5;
+                        e.x += e.vx;
+                    } else {
+                        e.vx = 0;
+                    }
+                    // Gravity
+                    e.vy = (e.vy || 0) + GRAVITY;
+                    e.y += e.vy;
+                    for (const p of platforms) {
+                        if (e.x + e.width > p.x && e.x < p.x + p.width) {
+                            if (e.y + e.height >= p.y && e.y + e.height - e.vy <= p.y + 10 && e.vy >= 0) {
+                                e.y = p.y - e.height;
+                                e.vy = 0;
+                            }
+                        }
+                    }
+                    // Contact damage
+                    if (rectsOverlap(player, e) && player.invincible <= 0) {
+                        player.hp -= 10;
+                        player.invincible = 60;
+                        game.shakeTimer = 10;
+                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 10);
+                        updateHealthUI();
+                        if (player.hp <= 0) {
+                            game.state = 'gameover';
+                            document.getElementById('game-over').classList.remove('hidden');
+                        }
+                    }
+                }
+                else if (e.type === 'flyer') {
+                    e.x += e.vx;
+                    e.y = e.baseY + Math.sin(game.time * 0.05) * 30;
+                    if (e.x < 1400) e.vx = 2;
+                    if (e.x > 2200) e.vx = -2;
+                    // Contact damage
+                    if (rectsOverlap(player, e) && player.invincible <= 0) {
+                        player.hp -= 8;
+                        player.invincible = 60;
+                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 8);
+                        updateHealthUI();
+                    }
+                }
+                else if (e.type === 'boss') {
+                    // Boss AI
+                    e.attackTimer--;
+                    const bossDist = Math.abs(distToPlayer);
+
+                    if (e.phase === 1 && e.hp < e.maxHp * 0.5) {
+                        e.phase = 2;
+                        e.color = '#ff3300';
+                    }
+
+                    if (bossDist > 100) {
+                        e.vx = distToPlayer > 0 ? 1 : -1;
+                        e.x += e.vx;
+                    } else {
+                        e.vx = 0;
+                    }
+
+                    // Boss attacks
+                    if (e.attackTimer <= 0 && bossDist < 400) {
+                        e.attackTimer = e.phase === 2 ? 60 : 90;
+                        // Fire projectiles
+                        const projCount = e.phase === 2 ? 3 : 1;
+                        for (let i = 0; i < projCount; i++) {
+                            projectiles.push({
+                                x: e.x + e.width / 2,
+                                y: e.y + 30,
+                                vx: (distToPlayer > 0 ? 1 : -1) * (5 + i),
+                                vy: -3 + i * 2,
+                                width: 16, height: 16,
+                                life: 120,
+                                color: e.phase === 2 ? '#ff3300' : '#ff6b00',
+                            });
+                        }
+                    }
+
+                    // Contact damage
+                    if (rectsOverlap(player, e) && player.invincible <= 0) {
+                        player.hp -= 15;
+                        player.invincible = 60;
+                        game.shakeTimer = 10;
+                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 12);
+                        updateHealthUI();
+                        if (player.hp <= 0) {
+                            game.state = 'gameover';
+                            document.getElementById('game-over').classList.remove('hidden');
+                        }
+                    }
+
+                    if (e.hp <= 0) {
+                        game.state = 'victory';
+                        document.getElementById('victory').classList.remove('hidden');
+                        spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 50, '#5a0000');
+                    }
+                }
+            }
+
+            // --- Projectiles ---
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.life--;
+
+                if (rectsOverlap(player, p) && player.invincible <= 0) {
+                    player.hp -= 12;
+                    player.invincible = 60;
+                    spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 10, p.color);
+                    updateHealthUI();
+                    projectiles.splice(i, 1);
+                    if (player.hp <= 0) {
+                        game.state = 'gameover';
+                        document.getElementById('game-over').classList.remove('hidden');
+                    }
+                    continue;
+                }
+
+                if (p.life <= 0 || p.y > canvas.height) {
+                    projectiles.splice(i, 1);
+                }
+            }
+
+            // --- Particles ---
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = bloodParticles.length - 1; i >= 0; i--) {
+                const p = bloodParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.3;
+                p.life--;
+                if (p.life <= 0 || p.y > game.groundY) bloodParticles.splice(i, 1);
+            }
+
+            // --- Camera ---
+            const targetCamera = player.x - canvas.width / 2 + player.width / 2;
+            game.cameraX += (targetCamera - game.cameraX) * 0.1;
+            game.cameraX = Math.max(0, Math.min(game.cameraX, game.worldWidth - canvas.width));
+        }
+
+        // ===== Render =====
+        function render() {
+            ctx.save();
+
+            // Screen shake
+            if (game.shakeTimer > 0) {
+                ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            }
+
+            // Sky gradient (dark fantasy)
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGradient.addColorStop(0, '#0a0a1a');
+            skyGradient.addColorStop(0.5, '#1a1a2e');
+            skyGradient.addColorStop(1, '#2a1a2e');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.translate(-game.cameraX, 0);
+
+            // Moon (dark fantasy atmosphere)
+            ctx.fillStyle = '#c4c4d4';
+            ctx.beginPath();
+            ctx.arc(600 - game.cameraX * 0.3, 80, 40, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1a1a2e';
+            ctx.beginPath();
+            ctx.arc(615 - game.cameraX * 0.3, 70, 35, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Buildings (background)
+            for (const b of buildings) {
+                ctx.fillStyle = b.color;
+                ctx.fillRect(b.x, game.groundY - b.height, b.width, b.height);
+                // Windows
+                ctx.fillStyle = '#3a2a1a';
+                for (let wy = game.groundY - b.height + 20; wy < game.groundY - 20; wy += 40) {
+                    for (let wx = b.x + 10; wx < b.x + b.width - 10; wx += 25) {
+                        if (Math.random() > 0.7) {
+                            ctx.fillRect(wx, wy, 8, 12);
+                        }
+                    }
+                }
+            }
+
+            // Platforms
+            for (const p of platforms) {
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.width, p.height);
+                ctx.fillStyle = '#4a4a5a';
+                ctx.fillRect(p.x, p.y, p.width, 3);
+            }
+
+            // Ground detail
+            ctx.fillStyle = '#1a1a2a';
+            for (let x = 0; x < game.worldWidth; x += 40) {
+                ctx.fillRect(x, game.groundY + 10, 20, 5);
+            }
+
+            // Projectiles
+            for (const p of projectiles) {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x + 8, p.y + 8, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(p.x + 8, p.y + 8, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Enemies
+            for (const e of enemies) {
+                if (e.hp <= 0) continue;
+
+                if (e.hitFlash > 0) {
+                    ctx.fillStyle = '#fff';
+                } else {
+                    ctx.fillStyle = e.color;
+                }
+
+                if (e.type === 'cultist') {
+                    // Hooded cultist
+                    ctx.fillRect(e.x + 6, e.y, e.width - 12, 20); // hood
+                    ctx.fillRect(e.x, e.y + 20, e.width, e.height - 20); // body
+                    // Eyes (glowing)
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(e.x + 10, e.y + 8, 4, 4);
+                    ctx.fillRect(e.x + e.width - 14, e.y + 8, 4, 4);
+                }
+                else if (e.type === 'flyer') {
+                    // Flying creature
+                    ctx.beginPath();
+                    ctx.ellipse(e.x + e.width / 2, e.y + e.height / 2, e.width / 2, e.height / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Wings
+                    ctx.fillStyle = e.hitFlash > 0 ? '#fff' : '#8b6914';
+                    ctx.beginPath();
+                    ctx.moveTo(e.x, e.y + e.height / 2);
+                    ctx.lineTo(e.x - 15, e.y);
+                    ctx.lineTo(e.x + 5, e.y + e.height / 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(e.x + e.width, e.y + e.height / 2);
+                    ctx.lineTo(e.x + e.width + 15, e.y);
+                    ctx.lineTo(e.x + e.width - 5, e.y + e.height / 2);
+                    ctx.fill();
+                    // Eye
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(e.x + e.width / 2 - 3, e.y + 8, 6, 6);
+                }
+                else if (e.type === 'boss') {
+                    // Boss - Sun Guardian
+                    ctx.fillStyle = e.hitFlash > 0 ? '#fff' : e.color;
+                    ctx.fillRect(e.x + 10, e.y, e.width - 20, 30); // head
+                    ctx.fillRect(e.x, e.y + 30, e.width, e.height - 30); // body
+                    // Sun crown
+                    ctx.fillStyle = '#ffcc00';
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i / 8) * Math.PI * 2;
+                        const cx = e.x + e.width / 2 + Math.cos(angle) * 35;
+                        const cy = e.y + 15 + Math.sin(angle) * 35;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    // Eyes
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(e.x + 20, e.y + 10, 10, 8);
+                    ctx.fillRect(e.x + e.width - 30, e.y + 10, 10, 8);
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(e.x + 22, e.y + 12, 6, 4);
+                    ctx.fillRect(e.x + e.width - 28, e.y + 12, 6, 4);
+                }
+
+                // Enemy health bar
+                if (e.type !== 'boss' && e.hp < e.maxHp) {
+                    const barWidth = e.width;
+                    const barY = e.y - 10;
+                    ctx.fillStyle = '#2a1a1a';
+                    ctx.fillRect(e.x, barY, barWidth, 4);
+                    ctx.fillStyle = '#cd3333';
+                    ctx.fillRect(e.x, barY, barWidth * (e.hp / e.maxHp), 4);
+                }
+            }
+
+            // Player
+            if (player.invincible > 0 && Math.floor(player.invincible / 5) % 2 === 0) {
+                ctx.globalAlpha = 0.5;
+            }
+            ctx.fillStyle = player.color;
+            // Body
+            ctx.fillRect(player.x + 4, player.y + 15, player.width - 8, player.height - 15);
+            // Head
+            ctx.fillRect(player.x + 8, player.y, player.width - 16, 18);
+            // Eye
+            ctx.fillStyle = '#fff';
+            const eyeX = player.facing === 1 ? player.x + player.width - 14 : player.x + 8;
+            ctx.fillRect(eyeX, player.y + 6, 6, 6);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(eyeX + (player.facing === 1 ? 3 : 0), player.y + 8, 3, 3);
+            ctx.globalAlpha = 1.0;
+
+            // Sword attack effect
+            if (player.attackTimer > 0) {
+                const progress = 1 - player.attackTimer / 15;
+                ctx.strokeStyle = '#e0e0ff';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                const startAngle = player.facing === 1 ? -Math.PI / 4 : Math.PI + Math.PI / 4;
+                const endAngle = player.facing === 1 ? Math.PI / 4 : Math.PI - Math.PI / 4;
+                const radius = 40 + progress * 20;
+                const centerX = player.x + player.width / 2;
+                const centerY = player.y + player.height / 2;
+                ctx.arc(centerX, centerY, radius,
+                    player.facing === 1 ? -0.5 : Math.PI - 0.5,
+                    player.facing === 1 ? 0.5 : Math.PI + 0.5);
+                ctx.stroke();
+                // Sword
+                ctx.strokeStyle = '#c0c0d0';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                const swordAngle = player.facing === 1 ? -0.3 + progress * 0.6 : Math.PI + 0.3 - progress * 0.6;
+                ctx.lineTo(centerX + Math.cos(swordAngle) * 50, centerY + Math.sin(swordAngle) * 50);
+                ctx.stroke();
+            }
+
+            // Blood particles
+            for (const p of bloodParticles) {
+                ctx.globalAlpha = p.life / 50;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            }
+            ctx.globalAlpha = 1.0;
+
+            // Regular particles
+            for (const p of particles) {
+                ctx.globalAlpha = p.life / 35;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            }
+            ctx.globalAlpha = 1.0;
+
+            ctx.restore();
+
+            // Boss intro text
+            const boss = enemies.find(e => e.type === 'boss');
+            if (boss && game.cameraX > 2200 && game.state === 'playing') {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(0, canvas.height / 2 - 60, canvas.width, 120);
+                ctx.fillStyle = '#ff6b00';
+                ctx.font = 'bold 32px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('太陽の守護者', canvas.width / 2, canvas.height / 2 - 10);
+                ctx.fillStyle = '#aaa';
+                ctx.font = '16px monospace';
+                ctx.fillText('— 城下町を焼き尽くす者 —', canvas.width / 2, canvas.height / 2 + 25);
+            }
+        }
+
+        // ===== Main Loop =====
+        function loop() {
+            update();
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        spawnEnemies();
+        loop();
+    </script>
+</body>
+</html>
