@@ -16,6 +16,11 @@
   - 叩き台の文章や仮称の調整(必要なら)。
   - `CrashHop/Assets/Scripts/` の不具合修正(無限ジャンプ等)と、Unity 側で 640×360・PPU 64 の設定反映および武器1種・敵1体の最小シーン作成。
 
+#### HANDOVER.md の git のパスを修正
+
+- 変更したファイル: HANDOVER.md
+- 内容: ユーザーの指示で、セクション12「git 環境の注意点」にある git のパスを `D:\dev_env_portable\Git\cmd\git.exe` から `D:\PortableGit\cmd\git.exe` に直した。旧パスには git が無く、`D:\PortableGit\cmd\git.exe` で `git status` などが動くことを確認した。過去の記録の書き換えになるため、修正した日付と旧パスをその行に残した。
+
 #### ストーリーの再編(太陽・月・星の三宗派はそのまま)
 
 - 変更したファイル: CrashHop/ToDo.md、CrashHop/README.md、HANDOVER.md
@@ -160,7 +165,7 @@
 - コミットに含めるのは Claude が編集したファイルだけ。ほかのファイル(今回は `GEMINI.md`)は含めない。
 
 ##### git 環境の注意点(この PC の PowerShell)
-- PowerShell では `git` に PATH が通っていない。`D:\dev_env_portable\Git\cmd\git.exe` を直接指定して使う。
+- PowerShell では `git` に PATH が通っていない。`D:\PortableGit\cmd\git.exe` を直接指定して使う(2026-12-22 修正。当初書いていた `D:\dev_env_portable\Git\cmd\git.exe` には git が無かった)。
 - 環境変数 HOME が `C:\zsoft\cr8000\home`(CAD ソフト用)になっているため、ここから呼んだ git はユーザーのグローバル設定を読めない。名前とメールアドレスはコマンドで毎回直接指定する。
 - このため `225f75c` は Committer が `unknown <zb012621316@cad.hokkaido-pc.ac.jp>` のまま push されており、学内PCのアドレスが公開履歴に残っている。直すには履歴の書き換えと強制 push が必要なので、指示があるまで触らない。
 
