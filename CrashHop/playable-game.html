@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crash＆Hop - 名もなき戦士</title>
+    <title>Crash＆Hop(仮) - 焼け落ちた太陽の大聖堂</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: #0a0a0f;
-            color: #e0e0e0;
-            font-family: 'Courier New', monospace;
+            background: #0a0807;
+            color: #ddd;
+            font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -19,153 +19,105 @@
         }
         #game-container {
             position: relative;
-            border: 2px solid #3a3a5a;
-            box-shadow: 0 0 30px rgba(100, 100, 200, 0.3);
+            width: min(96vw, calc(86vh * 16 / 9));
+            aspect-ratio: 16 / 9;
+            border: 2px solid #3a2c22;
+            box-shadow: 0 0 30px rgba(200, 140, 60, 0.15);
         }
         canvas {
             display: block;
-            background: #1a1a2e;
-            image-rendering: pixelated;
-        }
-        #ui {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-            font-size: 14px;
-        }
-        .health-bar {
-            width: 200px;
-            height: 20px;
-            background: #2a1a1a;
-            border: 2px solid #5a3a3a;
-            position: relative;
-        }
-        .health-fill {
+            width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, #8b0000, #cd3333);
-            transition: width 0.2s;
+            image-rendering: pixelated;
+            background: #120d0b;
         }
-        .health-text {
+        .overlay {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 11px;
-            color: #fff;
-            text-shadow: 1px 1px 2px #000;
-        }
-        #instructions {
-            margin-top: 20px;
-            text-align: center;
-            color: #888;
-            font-size: 12px;
-            line-height: 1.8;
-        }
-        #instructions kbd {
-            background: #2a2a3a;
-            padding: 2px 6px;
-            border-radius: 3px;
-            border: 1px solid #4a4a6a;
-        }
-        #title-screen, #game-over, #victory {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(10, 10, 15, 0.95);
+            inset: 0;
+            background: rgba(8, 6, 5, 0.93);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 100;
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
         }
         .hidden { display: none !important; }
         h1 {
-            color: #c33;
-            font-size: 32px;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px #000;
-            letter-spacing: 4px;
+            font-size: clamp(22px, 4vw, 40px);
+            letter-spacing: 6px;
+            color: #c9a24a;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(200, 140, 40, 0.4);
         }
-        .subtitle {
-            color: #888;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
+        .subtitle { color: #8a7a6a; font-size: 14px; margin-bottom: 24px; letter-spacing: 2px; }
+        .story { max-width: 600px; color: #b8aa98; font-size: 14px; line-height: 2.1; margin-bottom: 28px; }
         .btn {
-            background: #2a1a3a;
-            color: #e0e0e0;
-            border: 2px solid #5a3a7a;
+            background: #2a1d16;
+            color: #e8dcc8;
+            border: 2px solid #6a5030;
             padding: 12px 30px;
             font-size: 16px;
             cursor: pointer;
             font-family: inherit;
-            transition: all 0.2s;
         }
-        .btn:hover {
-            background: #3a2a4a;
-            border-color: #7a5a9a;
-        }
-        .story {
-            max-width: 500px;
+        .btn:hover { background: #3a2a1e; border-color: #a07a40; }
+        .hint { margin-top: 14px; color: #6a5e52; font-size: 12px; }
+        #instructions {
+            margin-top: 14px;
             text-align: center;
-            color: #aaa;
-            font-size: 13px;
-            line-height: 2;
-            margin-bottom: 30px;
+            color: #8a7e72;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+        #instructions kbd {
+            background: #2a221c;
+            padding: 1px 6px;
+            border-radius: 3px;
+            border: 1px solid #4a3c30;
+            font-family: monospace;
         }
     </style>
 </head>
 <body>
     <div id="game-container">
-        <canvas id="game" width="800" height="450"></canvas>
-        <div id="ui">
-            <div class="health-bar">
-                <div class="health-fill" id="player-health" style="width: 100%"></div>
-                <div class="health-text" id="player-health-text">HP 100/100</div>
-            </div>
-            <div class="health-bar">
-                <div class="health-fill" id="boss-health" style="width: 100%"></div>
-                <div class="health-text" id="boss-health-text">太陽の守護者 300/300</div>
-            </div>
-        </div>
+        <canvas id="game" width="960" height="540"></canvas>
 
-        <div id="title-screen">
-            <h1>CRASH &amp; HOP</h1>
-            <div class="subtitle">— 名もなき戦士の哀歌 —</div>
+        <div id="title-screen" class="overlay">
+            <h1>CRASH ＆ HOP</h1>
+            <div class="subtitle">(仮題) — 名もなき戦士 —</div>
             <div class="story">
-                太陽・月・星を崇める三つの宗派が<br>
-                王の後継ぎをめぐって争った王国。<br><br>
-                各宗派が禁じられた秘術に手を出し、<br>
-                信者は怪物となり、王国は廃れた……<br><br>
-                どの宗派にも属さない、名もなき戦士。<br>
-                城下町を占拠する太陽の信者たちを倒せ。
+                太陽・月・星を崇める三つの宗派の聖地が残る、廃れた王国。<br>
+                どの宗派にも属さない名もなき戦士は、<br>
+                この地で何があったのかを知るために旅をする。<br><br>
+                最初の聖地は、太陽の宗派「灰陽の教団」の大聖堂。
             </div>
-            <button class="btn" id="start-btn">戦いに臨む</button>
+            <button class="btn" id="start-btn">戦いに臨む (Enter)</button>
+            <div class="hint">MVP 試作版 ・ 1ステージ</div>
         </div>
 
-        <div id="game-over" class="hidden">
-            <h1 style="color: #633;">DISABLED</h1>
-            <div class="subtitle">— 力尽きた —</div>
-            <button class="btn" id="retry-btn">もう一度</button>
+        <div id="game-over" class="overlay hidden">
+            <h1 style="color: #8a3a2a;">力尽きた</h1>
+            <div class="subtitle">灰の中に倒れた……ステージの最初からやり直す</div>
+            <button class="btn" id="retry-btn">もう一度 (Enter)</button>
         </div>
 
-        <div id="victory" class="hidden">
-            <h1 style="color: #cc3;">VICTORY</h1>
-            <div class="subtitle">— 太陽の守護者を倒した —</div>
-            <button class="btn" id="again-btn">最初から</button>
+        <div id="victory" class="overlay hidden">
+            <h1>聖堂に静寂が戻った</h1>
+            <div class="subtitle" id="victory-boss"></div>
+            <div class="story" id="victory-text"></div>
+            <button class="btn" id="again-btn">最初から (Enter)</button>
+            <div class="hint">MVP 試作版はここまで</div>
         </div>
     </div>
 
     <div id="instructions">
         <kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> 移動 &nbsp;·&nbsp;
-        <kbd>Space</kbd> / <kbd>W</kbd> ジャンプ &nbsp;·&nbsp;
-        <kbd>J</kbd> / <kbd>Z</kbd> 攻撃
+        <kbd>Space</kbd> ジャンプ &nbsp;·&nbsp;
+        <kbd>J</kbd> / <kbd>Z</kbd> 攻撃 &nbsp;·&nbsp;
+        <kbd>Shift</kbd> / <kbd>K</kbd> 回避<br>
+        攻撃と回避はスタミナ(金色のバー)を使う。0 になると少しの間動けない。敵が光ったら攻撃の合図。
     </div>
 
     <script>
@@ -173,630 +125,821 @@
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
 
-        const GRAVITY = 0.5;
-        const keys = {};
+        // ===== 定数 =====
+        const W = 960, H = 540;          // 画面解像度(ToDo.md の MVP 確定仕様)
+        const GROUND = 476;              // 床の高さ
+        const STEP = 1000 / 60;          // 1回の更新 = 1/60 秒(モニターのリフレッシュレートに依存しない)
+        const GRAVITY = 0.55, MAX_FALL = 12;
+        const SERIF = "'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif";
+        const STAGE = { width: 3600, arenaX: 2640, bossTrigger: 2730 };
 
-        document.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
-        document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+        const ATK = { startup: 6, active: 5, total: 24, cancel: 13, cost: 22, dmg: 20 };   // 片手剣(1段振り)
+        const DODGE = { len: 20, inv: 14, speed: 8.5, cost: 28 };                            // 回避(最初の14フレーム無敵)
 
-        // ===== Game State =====
-        const game = {
-            state: 'title', // title, playing, gameover, victory
-            cameraX: 0,
-            worldWidth: 3000,
-            groundY: 380,
-            time: 0,
-            shakeTimer: 0,
-            hitStop: 0,
+        const TEXT = {
+            stageName: '太陽の聖地 — 焼け落ちた太陽の大聖堂',
+            stageIntro: '光が救うと信じた者たちの聖堂。天井は落ち、砕けた太陽の硝子が灰の上に散っている。',
+            bossName: '灰をまとう太陽の守護者',
+            bossTitle: '— 灰陽の教団の長 —',
+            bossDefeated: '彼は最後まで、消えかけた光を祭壇に捧げようとしていた。この聖堂を焼いたのは、敵ではないのかもしれない。',
         };
+        document.getElementById('victory-boss').textContent = TEXT.bossName + 'を倒した';
+        document.getElementById('victory-text').textContent = TEXT.bossDefeated;
 
-        // ===== Player =====
-        const player = {
-            x: 100, y: game.groundY - 60,
-            width: 32, height: 60,
-            vx: 0, vy: 0,
-            speed: 4,
-            jumpPower: -12,
-            onGround: false,
-            facing: 1,
-            hp: 100, maxHp: 100,
-            attackTimer: 0,
-            attackCooldown: 0,
-            invincible: 0,
-            color: '#4a6fa5',
+        // ===== 入力 =====
+        const keys = new Set(), pressed = new Set();
+        const KEYMAP = {
+            left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], jump: ['Space'],
+            attack: ['KeyJ', 'KeyZ'], dodge: ['ShiftLeft', 'ShiftRight', 'KeyK'],
         };
+        const held = a => KEYMAP[a].some(k => keys.has(k));
+        const tapped = a => KEYMAP[a].some(k => pressed.has(k));
 
-        // ===== Enemies =====
-        let enemies = [];
-        let projectiles = [];
-        let particles = [];
-        let bloodParticles = [];
+        document.addEventListener('keydown', e => {
+            if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
+            if (!e.repeat) pressed.add(e.code);
+            keys.add(e.code);
+            if (e.code === 'Enter' && game.state !== 'playing') startGame();
+        });
+        document.addEventListener('keyup', e => keys.delete(e.code));
+        window.addEventListener('blur', () => keys.clear());
 
-        function spawnEnemies() {
-            enemies = [
-                // Cultists of the Sun - Castle Town
-                { x: 600, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
-                { x: 900, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
-                { x: 1200, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
-                { x: 1500, y: game.groundY - 50, width: 36, height: 50, hp: 30, maxHp: 30, vx: 0, type: 'cultist', color: '#d4a017', state: 'idle', attackTimer: 0, hitFlash: 0 },
-                // Flying enemy
-                { x: 1800, y: 200, width: 40, height: 30, hp: 20, maxHp: 20, vx: -2, vy: 0, type: 'flyer', color: '#b8860b', state: 'fly', baseY: 200, hitFlash: 0 },
-                // Boss
-                { x: 2600, y: game.groundY - 100, width: 80, height: 100, hp: 300, maxHp: 300, vx: 0, type: 'boss', color: '#ff6b00', state: 'idle', attackTimer: 0, phase: 1, hitFlash: 0, name: '太陽の守護者' },
-            ];
+        // ===== 状態 =====
+        const game = { state: 'title', frame: 0, cameraX: 0, shake: 0, hitStop: 0, bossLocked: false, introT: 0, bannerT: 0 };
+        let player, enemies, projectiles, particles;
+
+        const ash = Array.from({ length: 70 }, () => ({
+            x: Math.random() * W, y: Math.random() * H,
+            vx: -0.2 + Math.random() * 0.4, vy: 0.3 + Math.random() * 0.6,
+            s: 1 + Math.random() * 2, ember: Math.random() < 0.25,
+        }));
+
+        // 足場(上からだけ乗れる)
+        const platforms = [
+            { x: 430, y: 380, w: 150 }, { x: 1040, y: 356, w: 220 }, { x: 1420, y: 396, w: 130 },
+            { x: 1780, y: 360, w: 170 }, { x: 2260, y: 388, w: 150 },
+        ];
+
+        function newPlayer() {
+            return {
+                x: 100, y: GROUND - 56, w: 28, h: 56, vx: 0, vy: 0, facing: 1, onGround: true, coyote: 0,
+                hp: 100, maxHp: 100, stamina: 100, maxStamina: 100, regenDelay: 0, exhausted: 0,
+                attackT: -1, hitSet: null, dodgeT: 0, dodgeDir: 1, iframes: 0, stun: 0, kbx: 0,
+                jumpBuf: 0, attackBuf: 0, dodgeBuf: 0, dead: false, deathT: 0,
+            };
         }
 
-        // ===== Platforms =====
-        const platforms = [
-            { x: 0, y: game.groundY, width: 3000, height: 70, color: '#2a2a3a' },
-            { x: 400, y: 300, width: 120, height: 20, color: '#3a3a4a' },
-            { x: 700, y: 250, width: 100, height: 20, color: '#3a3a4a' },
-            { x: 1000, y: 320, width: 140, height: 20, color: '#3a3a4a' },
-            { x: 1400, y: 280, width: 100, height: 20, color: '#3a3a4a' },
-            { x: 1700, y: 220, width: 120, height: 20, color: '#3a3a4a' },
-            { x: 2100, y: 300, width: 150, height: 20, color: '#3a3a4a' },
-            { x: 2400, y: 260, width: 100, height: 20, color: '#3a3a4a' },
-        ];
+        // 雑魚A: 遅い大振り近接(予備動作あり)
+        function brute(x) {
+            return { type: 'brute', x, y: GROUND - 64, w: 44, h: 64, vy: 0, hp: 60, maxHp: 60, dir: -1, state: 'walk', t: 0, flash: 0, kb: 0, hitDone: false };
+        }
+        // 雑魚B: 光弾を撃つ遠距離信者
+        function caster(x, surfaceY, minX, maxX) {
+            return { type: 'caster', x, y: surfaceY - 56, w: 30, h: 56, hp: 40, maxHp: 40, dir: -1, state: 'idle', t: 60, flash: 0, kb: 0, minX, maxX };
+        }
+        // ボス: 灰をまとう太陽の守護者
+        function makeBoss() {
+            return { type: 'boss', x: 3330, y: GROUND - 128, w: 90, h: 128, hp: 400, maxHp: 400, dir: -1, state: 'dormant', t: 0, flash: 0, phase: 1, pendingWave: 0, hitDone: false };
+        }
 
-        // ===== Background decorations =====
-        const buildings = [
-            { x: 100, width: 80, height: 200, color: '#1a1a2a' },
-            { x: 250, width: 60, height: 150, color: '#1a1a2a' },
-            { x: 500, width: 100, height: 250, color: '#1a1a2a' },
-            { x: 800, width: 70, height: 180, color: '#1a1a2a' },
-            { x: 1100, width: 90, height: 220, color: '#1a1a2a' },
-            { x: 1500, width: 60, height: 160, color: '#1a1a2a' },
-            { x: 1900, width: 100, height: 240, color: '#1a1a2a' },
-            { x: 2300, width: 80, height: 200, color: '#1a1a2a' },
-            { x: 2700, width: 120, height: 280, color: '#1a1a2a' },
-        ];
-
-        // ===== Input Handling =====
         function resetGame() {
-            player.x = 100;
-            player.y = game.groundY - 60;
-            player.vx = 0;
-            player.vy = 0;
-            player.hp = player.maxHp;
-            player.attackTimer = 0;
-            player.attackCooldown = 0;
-            player.invincible = 0;
-            game.cameraX = 0;
-            game.time = 0;
-            game.shakeTimer = 0;
-            game.hitStop = 0;
+            player = newPlayer();
+            enemies = [
+                brute(760),
+                caster(1130, 356, 1050, 1250),
+                brute(1560),
+                caster(1840, 360, 1790, 1940),
+                brute(2120),
+                caster(2380, GROUND, 2300, 2540),
+                makeBoss(),
+            ];
             projectiles = [];
             particles = [];
-            bloodParticles = [];
-            spawnEnemies();
-            updateHealthUI();
+            Object.assign(game, { frame: 0, cameraX: 0, shake: 0, hitStop: 0, bossLocked: false, introT: 330, bannerT: 0 });
         }
+
+        function show(id, on) { document.getElementById(id).classList.toggle('hidden', !on); }
 
         function startGame() {
             resetGame();
             game.state = 'playing';
-            document.getElementById('title-screen').classList.add('hidden');
-            document.getElementById('game-over').classList.add('hidden');
-            document.getElementById('victory').classList.add('hidden');
+            show('title-screen', false); show('game-over', false); show('victory', false);
         }
-
         document.getElementById('start-btn').addEventListener('click', startGame);
         document.getElementById('retry-btn').addEventListener('click', startGame);
         document.getElementById('again-btn').addEventListener('click', startGame);
 
-        // ===== Helper Functions =====
-        function rectsOverlap(a, b) {
-            return a.x < b.x + b.width &&
-                   a.x + a.width > b.x &&
-                   a.y < b.y + b.height &&
-                   a.y + a.height > b.y;
-        }
+        // ===== 補助 =====
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        const center = o => ({ x: o.x + o.w / 2, y: o.y + o.h / 2 });
+        const BP = (e, p1, p2) => (e.phase === 1 ? p1 : p2);
 
-        function spawnBlood(x, y, count, color) {
-            for (let i = 0; i < count; i++) {
-                bloodParticles.push({
-                    x, y,
-                    vx: (Math.random() - 0.5) * 8,
-                    vy: -Math.random() * 6 - 2,
-                    life: 30 + Math.random() * 20,
-                    size: 2 + Math.random() * 3,
-                    color: color || '#8b0000',
-                });
+        function blood(x, y, n, color = '#8b0000') {
+            for (let i = 0; i < n; i++) {
+                particles.push({ x, y, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 1.5, g: 0.3, life: 30 + Math.random() * 20, max: 50, s: 2 + Math.random() * 3, color, floor: true });
+            }
+        }
+        function sparks(x, y, n, color) {
+            for (let i = 0; i < n; i++) {
+                particles.push({ x, y, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, g: 0, life: 15 + Math.random() * 15, max: 30, s: 1 + Math.random() * 2, color, floor: false });
             }
         }
 
-        function spawnParticles(x, y, count, color) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x, y,
-                    vx: (Math.random() - 0.5) * 4,
-                    vy: (Math.random() - 0.5) * 4,
-                    life: 20 + Math.random() * 15,
-                    size: 1 + Math.random() * 2,
-                    color,
-                });
+        function applyGravity(o) { o.vy = Math.min(MAX_FALL, o.vy + GRAVITY); }
+
+        function landOn(o) {
+            o.onGround = false;
+            if (o.vy < 0) return;
+            const feet = o.y + o.h;
+            if (feet >= GROUND) { o.y = GROUND - o.h; o.vy = 0; o.onGround = true; return; }
+            for (const pl of platforms) {
+                if (o.x + o.w > pl.x && o.x < pl.x + pl.w && feet >= pl.y && feet - o.vy <= pl.y + 1) {
+                    o.y = pl.y - o.h; o.vy = 0; o.onGround = true; return;
+                }
             }
         }
 
-        function updateHealthUI() {
-            const playerHealth = document.getElementById('player-health');
-            const playerHealthText = document.getElementById('player-health-text');
-            const boss = enemies.find(e => e.type === 'boss');
-            const bossHealth = document.getElementById('boss-health');
-            const bossHealthText = document.getElementById('boss-health-text');
-
-            playerHealth.style.width = (player.hp / player.maxHp * 100) + '%';
-            playerHealthText.textContent = `HP ${Math.max(0, player.hp)}/${player.maxHp}`;
-
-            if (boss) {
-                bossHealth.style.width = (boss.hp / boss.maxHp * 100) + '%';
-                bossHealthText.textContent = `${boss.name} ${Math.max(0, boss.hp)}/${boss.maxHp}`;
-            }
+        // ===== プレイヤー =====
+        function useStamina(cost) {
+            const p = player;
+            if (p.stamina <= 0 || p.exhausted > 0) return false;
+            p.stamina -= cost;
+            p.regenDelay = 40;
+            if (p.stamina <= 0) { p.stamina = 0; p.exhausted = 30; p.regenDelay = 0; }   // 0になると短い硬直のあと回復開始
+            return true;
         }
 
-        // ===== Update =====
-        function update() {
-            if (game.state !== 'playing') return;
-            if (game.hitStop > 0) { game.hitStop--; return; }
+        function hurtPlayer(dmg, srcX) {
+            const p = player;
+            if (p.dead || p.iframes > 0) return false;
+            p.hp = Math.max(0, p.hp - dmg);
+            p.iframes = 55; p.stun = 16; p.attackT = -1; p.dodgeT = 0;
+            p.kbx = (p.x + p.w / 2 < srcX ? -1 : 1) * 5;
+            p.vy = -4; p.onGround = false;
+            game.shake = 10; game.hitStop = 5;
+            const c = center(p);
+            blood(c.x, c.y, 12);
+            if (p.hp <= 0) { p.dead = true; p.deathT = 80; blood(c.x, c.y, 30, '#5a0000'); }
+            return true;
+        }
 
-            game.time++;
-            if (game.shakeTimer > 0) game.shakeTimer--;
+        function readInput() {
+            if (tapped('jump')) player.jumpBuf = 7;
+            if (tapped('attack')) player.attackBuf = 7;
+            if (tapped('dodge')) player.dodgeBuf = 7;
+        }
 
-            // --- Player Update ---
-            const left = keys['a'] || keys['arrowleft'];
-            const right = keys['d'] || keys['arrowright'];
-            const jump = keys[' '] || keys['w'] || keys['arrowup'];
-            const attack = keys['j'] || keys['z'];
+        function updatePlayer() {
+            const p = player;
+            if (p.iframes > 0) p.iframes--;
+            if (p.exhausted > 0) p.exhausted--;
+            else if (p.regenDelay > 0) p.regenDelay--;
+            else p.stamina = Math.min(p.maxStamina, p.stamina + 0.9);
 
-            player.vx = 0;
-            if (left) { player.vx = -player.speed; player.facing = -1; }
-            if (right) { player.vx = player.speed; player.facing = 1; }
-
-            if (jump && player.onGround) {
-                player.vy = player.jumpPower;
-                player.onGround = false;
+            if (p.dead) {
+                p.vx = 0; applyGravity(p); p.y += p.vy; landOn(p);
+                if (--p.deathT <= 0 && game.state === 'playing') { game.state = 'gameover'; show('game-over', true); }
+                return;
             }
 
-            player.vy += GRAVITY;
-            player.x += player.vx;
-            player.y += player.vy;
+            const inputDir = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
 
-            // Ground collision
-            player.onGround = false;
-            for (const p of platforms) {
-                if (player.x + player.width > p.x && player.x < p.x + p.width) {
-                    if (player.y + player.height >= p.y && player.y + player.height - player.vy <= p.y + 10 && player.vy >= 0) {
-                        player.y = p.y - player.height;
-                        player.vy = 0;
-                        player.onGround = true;
+            if (p.stun > 0) {
+                p.stun--; p.vx = p.kbx; p.kbx *= 0.85;
+            } else if (p.dodgeT > 0) {
+                p.dodgeT--;
+                p.vx = p.dodgeDir * DODGE.speed * (p.dodgeT > 4 ? 1 : 0.4);
+                p.vy = 0;
+            } else if (p.exhausted > 0) {
+                p.vx = 0;   // 息切れの硬直
+            } else {
+                const attacking = p.attackT >= 0;
+                if (p.dodgeBuf > 0 && (!attacking || p.attackT >= ATK.cancel) && useStamina(DODGE.cost)) {
+                    // 回避(攻撃の後隙からも出せる)
+                    p.dodgeBuf = 0; p.attackT = -1;
+                    p.dodgeT = DODGE.len; p.dodgeDir = inputDir || p.facing; p.facing = p.dodgeDir;
+                    p.iframes = Math.max(p.iframes, DODGE.inv);
+                    p.vx = p.dodgeDir * DODGE.speed; p.vy = 0;
+                } else if (attacking) {
+                    p.attackT++;
+                    if (p.onGround) p.vx *= 0.6;   // 振っている間は止まる(一撃の重み)
+                    if (p.attackT >= ATK.startup && p.attackT < ATK.startup + ATK.active) swordHit();
+                    if (p.attackT >= ATK.total) p.attackT = -1;
+                } else if (p.attackBuf > 0 && useStamina(ATK.cost)) {
+                    p.attackBuf = 0; p.attackT = 0; p.hitSet = new Set();
+                    if (inputDir) p.facing = inputDir;
+                } else {
+                    p.vx = inputDir * 3.8;
+                    if (inputDir) p.facing = inputDir;
+                    if (p.jumpBuf > 0 && (p.onGround || p.coyote > 0)) {
+                        p.vy = -12.5; p.onGround = false; p.coyote = 0; p.jumpBuf = 0;
                     }
                 }
             }
 
-            // World bounds
-            if (player.x < 0) player.x = 0;
-            if (player.x + player.width > game.worldWidth) player.x = game.worldWidth - player.width;
-            if (player.y > canvas.height) {
-                player.hp = 0;
+            if (p.dodgeT === 0) {
+                applyGravity(p);
+                if (!held('jump') && p.vy < -3 && p.stun === 0) p.vy += 0.6;   // ボタンを早く離すと低いジャンプ
             }
+            p.x += p.vx; p.y += p.vy;
+            landOn(p);
+            p.x = clamp(p.x, game.bossLocked ? STAGE.arenaX : 0, STAGE.width - p.w);
+            if (p.onGround) p.coyote = 6; else if (p.coyote > 0) p.coyote--;
+            p.jumpBuf = Math.max(0, p.jumpBuf - 1);
+            p.attackBuf = Math.max(0, p.attackBuf - 1);
+            p.dodgeBuf = Math.max(0, p.dodgeBuf - 1);
+        }
 
-            // Attack
-            if (player.attackCooldown > 0) player.attackCooldown--;
-            if (attack && player.attackCooldown <= 0) {
-                player.attackTimer = 15;
-                player.attackCooldown = 25;
-                // Hit enemies in range
-                const attackBox = {
-                    x: player.facing === 1 ? player.x + player.width : player.x - 50,
-                    y: player.y + 10,
-                    width: 50,
-                    height: 40,
-                };
-                for (const e of enemies) {
-                    if (e.hp > 0 && rectsOverlap(attackBox, e)) {
-                        e.hp -= 15;
-                        e.hitFlash = 10;
-                        game.hitStop = 3;
-                        game.shakeTimer = 5;
-                        spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 8);
-                        spawnParticles(e.x + e.width / 2, e.y + e.height / 2, 5, '#ffcc00');
-                        if (e.hp <= 0) {
-                            spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 20, '#5a0000');
-                        }
-                    }
-                }
-                updateHealthUI();
-            }
-            if (player.attackTimer > 0) player.attackTimer--;
-            if (player.invincible > 0) player.invincible--;
+        function swordBox() {
+            const p = player;
+            return { x: p.facing > 0 ? p.x + p.w - 6 : p.x - 66, y: p.y + 2, w: 72, h: 46 };
+        }
 
-            // --- Enemy Update ---
+        function swordHit() {
+            const box = swordBox(), p = player;
             for (const e of enemies) {
-                if (e.hp <= 0) continue;
-                if (e.hitFlash > 0) e.hitFlash--;
-
-                const distToPlayer = player.x - e.x;
-
-                if (e.type === 'cultist') {
-                    // Simple AI: chase player when close
-                    if (Math.abs(distToPlayer) < 300 && Math.abs(distToPlayer) > 50) {
-                        e.vx = distToPlayer > 0 ? 1.5 : -1.5;
-                        e.x += e.vx;
-                    } else {
-                        e.vx = 0;
-                    }
-                    // Gravity
-                    e.vy = (e.vy || 0) + GRAVITY;
-                    e.y += e.vy;
-                    for (const p of platforms) {
-                        if (e.x + e.width > p.x && e.x < p.x + p.width) {
-                            if (e.y + e.height >= p.y && e.y + e.height - e.vy <= p.y + 10 && e.vy >= 0) {
-                                e.y = p.y - e.height;
-                                e.vy = 0;
-                            }
-                        }
-                    }
-                    // Contact damage
-                    if (rectsOverlap(player, e) && player.invincible <= 0) {
-                        player.hp -= 10;
-                        player.invincible = 60;
-                        game.shakeTimer = 10;
-                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 10);
-                        updateHealthUI();
-                        if (player.hp <= 0) {
-                            game.state = 'gameover';
-                            document.getElementById('game-over').classList.remove('hidden');
-                        }
-                    }
-                }
-                else if (e.type === 'flyer') {
-                    e.x += e.vx;
-                    e.y = e.baseY + Math.sin(game.time * 0.05) * 30;
-                    if (e.x < 1400) e.vx = 2;
-                    if (e.x > 2200) e.vx = -2;
-                    // Contact damage
-                    if (rectsOverlap(player, e) && player.invincible <= 0) {
-                        player.hp -= 8;
-                        player.invincible = 60;
-                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 8);
-                        updateHealthUI();
-                    }
-                }
-                else if (e.type === 'boss') {
-                    // Boss AI
-                    e.attackTimer--;
-                    const bossDist = Math.abs(distToPlayer);
-
-                    if (e.phase === 1 && e.hp < e.maxHp * 0.5) {
-                        e.phase = 2;
-                        e.color = '#ff3300';
-                    }
-
-                    if (bossDist > 100) {
-                        e.vx = distToPlayer > 0 ? 1 : -1;
-                        e.x += e.vx;
-                    } else {
-                        e.vx = 0;
-                    }
-
-                    // Boss attacks
-                    if (e.attackTimer <= 0 && bossDist < 400) {
-                        e.attackTimer = e.phase === 2 ? 60 : 90;
-                        // Fire projectiles
-                        const projCount = e.phase === 2 ? 3 : 1;
-                        for (let i = 0; i < projCount; i++) {
-                            projectiles.push({
-                                x: e.x + e.width / 2,
-                                y: e.y + 30,
-                                vx: (distToPlayer > 0 ? 1 : -1) * (5 + i),
-                                vy: -3 + i * 2,
-                                width: 16, height: 16,
-                                life: 120,
-                                color: e.phase === 2 ? '#ff3300' : '#ff6b00',
-                            });
-                        }
-                    }
-
-                    // Contact damage
-                    if (rectsOverlap(player, e) && player.invincible <= 0) {
-                        player.hp -= 15;
-                        player.invincible = 60;
-                        game.shakeTimer = 10;
-                        spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 12);
-                        updateHealthUI();
-                        if (player.hp <= 0) {
-                            game.state = 'gameover';
-                            document.getElementById('game-over').classList.remove('hidden');
-                        }
-                    }
-
-                    if (e.hp <= 0) {
-                        game.state = 'victory';
-                        document.getElementById('victory').classList.remove('hidden');
-                        spawnBlood(e.x + e.width / 2, e.y + e.height / 2, 50, '#5a0000');
-                    }
-                }
+                if (e.dead || p.hitSet.has(e) || e.state === 'dormant' || e.state === 'dying') continue;
+                if (!overlap(box, e)) continue;
+                p.hitSet.add(e);
+                e.hp -= ATK.dmg; e.flash = 8;
+                game.hitStop = 6; game.shake = Math.max(game.shake, 5);
+                const c = center(e);
+                blood(c.x, c.y, 10); sparks(c.x, c.y, 6, '#ffd27a');
+                onEnemyHit(e);
+                if (e.hp <= 0) killEnemy(e);
             }
-
-            // --- Projectiles ---
+            // 光弾は剣で打ち消せる
             for (let i = projectiles.length - 1; i >= 0; i--) {
-                const p = projectiles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.1;
-                p.life--;
+                const pr = projectiles[i];
+                if (pr.kind === 'orb' && overlap(box, pr)) { sparks(pr.x + pr.w / 2, pr.y + pr.h / 2, 8, '#fff2b0'); projectiles.splice(i, 1); }
+            }
+        }
 
-                if (rectsOverlap(player, p) && player.invincible <= 0) {
-                    player.hp -= 12;
-                    player.invincible = 60;
-                    spawnBlood(player.x + player.width / 2, player.y + player.height / 2, 10, p.color);
-                    updateHealthUI();
-                    projectiles.splice(i, 1);
-                    if (player.hp <= 0) {
-                        game.state = 'gameover';
-                        document.getElementById('game-over').classList.remove('hidden');
+        function onEnemyHit(e) {
+            const dir = player.x + player.w / 2 < e.x + e.w / 2 ? 1 : -1;
+            if (e.type === 'brute') {
+                if (e.state === 'walk' || e.state === 'recover') e.kb = dir * 3;   // 予備動作中と攻撃中はひるまない
+            } else if (e.type === 'caster') {
+                e.kb = dir * 4;
+                if (e.state === 'charge') { e.state = 'idle'; e.t = 50; }          // 溜めを潰せる
+            } else if (e.type === 'boss' && e.phase === 1 && e.hp > 0 && e.hp <= e.maxHp / 2) {
+                e.phase = 2; e.state = 'phaseShift'; e.t = 70; e.pendingWave = 0; e.hb = null;
+                game.shake = 20;
+            }
+        }
+
+        function killEnemy(e) {
+            const c = center(e);
+            blood(c.x, c.y, 28, '#5a0000');
+            if (e.type === 'boss') {
+                e.hp = 0; e.state = 'dying'; e.t = 100; e.hb = null;
+                game.shake = 25; game.hitStop = 12; projectiles = [];
+            } else {
+                e.dead = true;
+            }
+        }
+
+        // ===== 敵 =====
+        function updateEnemies() {
+            const pc = center(player);
+            for (const e of enemies) {
+                if (e.dead) continue;
+                if (e.flash > 0) e.flash--;
+                const dx = pc.x - center(e).x, dist = Math.abs(dx);
+                if (e.type === 'brute') updateBrute(e, dx, dist, pc);
+                else if (e.type === 'caster') updateCaster(e, dx, dist, pc);
+                else updateBoss(e, dx, dist);
+            }
+            enemies = enemies.filter(e => !e.dead);
+        }
+
+        function knockback(e) {
+            if (!e.kb) return;
+            e.x += e.kb; e.kb *= 0.8;
+            if (Math.abs(e.kb) < 0.2) e.kb = 0;
+        }
+
+        function updateBrute(e, dx, dist, pc) {
+            knockback(e);
+            const dy = Math.abs(pc.y - (e.y + e.h / 2));
+            switch (e.state) {
+                case 'walk':
+                    if (dist < 480) {
+                        e.dir = dx > 0 ? 1 : -1;
+                        if (dist > 64) e.x += e.dir * 0.9;
+                        if (dist <= 84 && dy < 70) { e.state = 'windup'; e.t = 44; }
                     }
-                    continue;
+                    break;
+                case 'windup':
+                    if (--e.t <= 0) { e.state = 'swing'; e.t = 9; e.hitDone = false; game.shake = Math.max(game.shake, 4); }
+                    break;
+                case 'swing': {
+                    e.hb = { x: e.dir > 0 ? e.x + e.w - 4 : e.x - 66, y: e.y + 8, w: 70, h: 52 };
+                    if (!e.hitDone && overlap(e.hb, player) && hurtPlayer(25, e.x + e.w / 2)) e.hitDone = true;
+                    if (--e.t <= 0) { e.state = 'recover'; e.t = 48; e.hb = null; }
+                    break;
                 }
+                case 'recover':
+                    if (--e.t <= 0) e.state = 'walk';
+                    break;
+            }
+            applyGravity(e); e.y += e.vy; landOn(e);
+        }
 
-                if (p.life <= 0 || p.y > canvas.height) {
-                    projectiles.splice(i, 1);
+        function updateCaster(e, dx, dist, pc) {
+            knockback(e);
+            e.dir = dx > 0 ? 1 : -1;
+            const onScreen = e.x + e.w > game.cameraX && e.x < game.cameraX + W;
+            if (e.state === 'idle') {
+                if (dist < 130) e.x -= e.dir * 1.1;   // 近づかれると下がる
+                e.t--;
+                if (e.t <= 0 && dist < 560 && onScreen) { e.state = 'charge'; e.t = 34; }
+            } else if (e.state === 'charge') {
+                if (--e.t <= 0) {
+                    const sx = e.x + e.w / 2 + e.dir * 14, sy = e.y + 20;
+                    const ang = Math.atan2(pc.y - sy, pc.x - sx), sp = 4.2;
+                    projectiles.push({ kind: 'orb', x: sx - 7, y: sy - 7, w: 14, h: 14, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 240, dmg: 12 });
+                    e.state = 'idle'; e.t = 120 + Math.random() * 50;
                 }
             }
+            e.x = clamp(e.x, e.minX, e.maxX - e.w);
+        }
 
-            // --- Particles ---
+        function spawnWave(e) {
+            projectiles.push({ kind: 'wave', x: e.dir > 0 ? e.x + e.w : e.x - 26, y: GROUND - 48, w: 26, h: 48, vx: e.dir * BP(e, 5, 6.5), vy: 0, life: 220, dmg: 20 });
+            game.shake = Math.max(game.shake, 6);
+        }
+
+        function updateBoss(e, dx, dist) {
+            switch (e.state) {
+                case 'dormant':
+                    return;
+                case 'intro':
+                    if (--e.t <= 0) { e.state = 'idle'; e.t = 40; }
+                    return;
+                case 'dying':
+                    if (e.t % 8 === 0) {
+                        const c = center(e);
+                        blood(c.x + (Math.random() - 0.5) * 60, c.y + (Math.random() - 0.5) * 80, 8, '#5a0000');
+                        sparks(c.x, c.y, 6, '#c9a24a');
+                    }
+                    if (--e.t <= 0) { e.dead = true; game.state = 'victory'; show('victory', true); }
+                    return;
+                case 'phaseShift':
+                    if (e.t % 10 === 0) sparks(e.x + e.w / 2, e.y + 20, 10, '#ff8a3a');
+                    if (--e.t <= 0) { e.state = 'idle'; e.t = 20; }
+                    break;
+                case 'idle':
+                    e.dir = dx > 0 ? 1 : -1;
+                    if (dist > 130) e.x += e.dir * BP(e, 1.1, 1.7);
+                    if (--e.t <= 0) {
+                        if (dist < 170) { e.state = 'slamWind'; e.t = BP(e, 46, 32); }
+                        else if (Math.random() < 0.6) { e.state = 'waveWind'; e.t = BP(e, 52, 36); }
+                        else e.t = 30;
+                    }
+                    break;
+                case 'slamWind':
+                    if (--e.t <= 0) {
+                        e.state = 'slam'; e.t = 9; e.hitDone = false;
+                        game.shake = Math.max(game.shake, 12);
+                        sparks(e.x + e.w / 2 + e.dir * 90, GROUND - 4, 14, '#8a7a6a');
+                    }
+                    break;
+                case 'slam':
+                    e.hb = { x: e.dir > 0 ? e.x + e.w - 20 : e.x - 130, y: e.y + e.h - 100, w: 150, h: 100 };
+                    if (!e.hitDone && overlap(e.hb, player) && hurtPlayer(30, e.x + e.w / 2)) e.hitDone = true;
+                    if (--e.t <= 0) { e.state = 'slamRec'; e.t = BP(e, 52, 34); e.hb = null; }
+                    break;
+                case 'slamRec':
+                    if (--e.t <= 0) { e.state = 'idle'; e.t = BP(e, 30, 16); }
+                    break;
+                case 'waveWind':
+                    if (--e.t <= 0) { spawnWave(e); e.state = 'waveRec'; e.t = 44; e.pendingWave = e.phase === 2 ? 22 : 0; }
+                    break;
+                case 'waveRec':
+                    if (e.pendingWave > 0 && --e.pendingWave === 0) spawnWave(e);   // 第2フェーズは光波が2連続
+                    if (--e.t <= 0) { e.state = 'idle'; e.t = BP(e, 34, 18); }
+                    break;
+            }
+            e.x = clamp(e.x, STAGE.arenaX + 10, STAGE.width - e.w - 10);
+            if (overlap(e, player)) hurtPlayer(10, e.x + e.w / 2);   // 体当たり
+        }
+
+        // ===== 弾・パーティクル・カメラ =====
+        function updateProjectiles() {
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const pr = projectiles[i];
+                pr.x += pr.vx; pr.y += pr.vy; pr.life--;
+                if (overlap(pr, player) && hurtPlayer(pr.dmg, pr.x + pr.w / 2)) { projectiles.splice(i, 1); continue; }
+                const out = pr.life <= 0 || pr.y > GROUND || pr.x < -50 || pr.x > STAGE.width + 50 ||
+                    (game.bossLocked && pr.kind === 'wave' && (pr.x < STAGE.arenaX || pr.x > STAGE.width));
+                if (out) projectiles.splice(i, 1);
+            }
+        }
+
+        function updateParticles() {
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life--;
-                if (p.life <= 0) particles.splice(i, 1);
+                p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--;
+                if (p.life <= 0 || (p.floor && p.y > GROUND)) particles.splice(i, 1);   // 血痕は残さない
             }
-
-            for (let i = bloodParticles.length - 1; i >= 0; i--) {
-                const p = bloodParticles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.3;
-                p.life--;
-                if (p.life <= 0 || p.y > game.groundY) bloodParticles.splice(i, 1);
-            }
-
-            // --- Camera ---
-            const targetCamera = player.x - canvas.width / 2 + player.width / 2;
-            game.cameraX += (targetCamera - game.cameraX) * 0.1;
-            game.cameraX = Math.max(0, Math.min(game.cameraX, game.worldWidth - canvas.width));
         }
 
-        // ===== Render =====
+        function updateAsh() {
+            for (const a of ash) {
+                a.x += a.vx; a.y += a.vy;
+                if (a.y > H) { a.y = -4; a.x = Math.random() * W; }
+                if (a.x < 0) a.x += W; else if (a.x > W) a.x -= W;
+            }
+        }
+
+        function updateCamera() {
+            const target = game.bossLocked
+                ? STAGE.arenaX
+                : clamp(player.x + player.w / 2 - W / 2 + player.facing * 60, 0, STAGE.width - W);
+            game.cameraX += (target - game.cameraX) * 0.1;
+        }
+
+        function update() {
+            updateAsh();
+            if (game.state !== 'playing') return;
+            readInput();
+            if (game.hitStop > 0) { game.hitStop--; return; }
+            game.frame++;
+            if (game.shake > 0) game.shake--;
+            if (game.introT > 0) game.introT--;
+            if (game.bannerT > 0) game.bannerT--;
+
+            updatePlayer();
+            if (!game.bossLocked && player.x > STAGE.bossTrigger) {
+                game.bossLocked = true;
+                const b = enemies.find(e => e.type === 'boss');
+                if (b) { b.state = 'intro'; b.t = 150; }
+                game.bannerT = 170;
+            }
+            updateEnemies();
+            updateProjectiles();
+            updateParticles();
+            updateCamera();
+        }
+
+        // ===== 描画: 背景 =====
+        function drawBackground() {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#0d0908'); g.addColorStop(0.6, '#1e1410'); g.addColorStop(1, '#33201a');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+            const rg = ctx.createRadialGradient(W / 2, H, 50, W / 2, H, 520);
+            rg.addColorStop(0, 'rgba(140,60,20,0.35)'); rg.addColorStop(1, 'rgba(140,60,20,0)');
+            ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+            // 遠景: 崩れたアーチ(視差 0.3)
+            const off = -((game.cameraX * 0.3) % 400);
+            ctx.fillStyle = '#17100d';
+            for (let x = off - 400; x < W + 400; x += 400) {
+                ctx.fillRect(x + 40, 150, 40, GROUND - 150);
+                ctx.fillRect(x + 240, 190, 40, GROUND - 190);
+                ctx.beginPath();
+                ctx.moveTo(x + 40, 210); ctx.quadraticCurveTo(x + 160, 100, x + 280, 210);
+                ctx.lineTo(x + 280, 232); ctx.quadraticCurveTo(x + 160, 130, x + 40, 232);
+                ctx.fill();
+            }
+        }
+
+        function drawPillar(x, brokenTop) {
+            ctx.fillStyle = '#241915';
+            if (brokenTop) {
+                ctx.beginPath();
+                ctx.moveTo(x, GROUND); ctx.lineTo(x, brokenTop + 14); ctx.lineTo(x + 14, brokenTop);
+                ctx.lineTo(x + 24, brokenTop + 20); ctx.lineTo(x + 34, brokenTop + 6); ctx.lineTo(x + 46, brokenTop + 24);
+                ctx.lineTo(x + 46, GROUND); ctx.fill();
+            } else {
+                ctx.fillRect(x, 0, 46, GROUND);
+            }
+            ctx.fillStyle = '#33241d';
+            ctx.fillRect(x + 4, brokenTop ? brokenTop + 24 : 0, 5, GROUND - (brokenTop ? brokenTop + 24 : 0));
+        }
+
+        // 残っている物1: 割れた太陽のステンドグラス
+        function drawStainedGlass(cx, cy, r) {
+            ctx.fillStyle = 'rgba(230,170,70,0.07)';
+            ctx.beginPath();
+            ctx.moveTo(cx - r * 0.6, cy); ctx.lineTo(cx + r * 0.6, cy);
+            ctx.lineTo(cx + r * 2.2, GROUND); ctx.lineTo(cx - r * 0.4, GROUND); ctx.fill();
+
+            ctx.fillStyle = '#2b1f19';
+            ctx.beginPath(); ctx.arc(cx, cy, r + 14, 0, Math.PI * 2); ctx.fill();
+            const N = 12, missing = [2, 3, 7, 10];
+            for (let i = 0; i < N; i++) {
+                if (missing.includes(i)) continue;
+                ctx.fillStyle = i % 2 ? '#c9902e' : '#e0b450';
+                ctx.beginPath(); ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, (i / N) * Math.PI * 2, ((i + 1) / N) * Math.PI * 2 - 0.05);
+                ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = '#f3d27a';
+            ctx.beginPath(); ctx.arc(cx, cy, r * 0.28, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#2b1f19'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx - 10, cy - 30); ctx.lineTo(cx + 8, cy + 4); ctx.lineTo(cx - 4, cy + 40); ctx.stroke();
+            // 床に散った硝子
+            ctx.fillStyle = '#c9902e';
+            for (let i = 0; i < 10; i++) {
+                const sx = cx - 120 + i * 29 + (i * 37) % 13, sy = GROUND - 2;
+                ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 5, sy - 4); ctx.lineTo(sx + 9, sy); ctx.fill();
+            }
+        }
+
+        // 残っている物2: 倒れた祭壇
+        function drawAltar(x) {
+            ctx.save();
+            ctx.translate(x, GROUND); ctx.rotate(-0.18);
+            ctx.fillStyle = '#3a2a22'; ctx.fillRect(-90, -46, 180, 46);
+            ctx.fillStyle = '#4e3a2e'; ctx.fillRect(-90, -46, 180, 5);
+            ctx.strokeStyle = '#7a6440'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, -22, 13, 0, Math.PI * 2); ctx.stroke();
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                ctx.beginPath(); ctx.moveTo(Math.cos(a) * 16, -22 + Math.sin(a) * 16); ctx.lineTo(Math.cos(a) * 21, -22 + Math.sin(a) * 21); ctx.stroke();
+            }
+            ctx.restore();
+            ctx.fillStyle = '#2e211b'; ctx.fillRect(x + 100, GROUND - 30, 34, 30);
+            for (let i = 0; i < 3; i++) {   // 消えかけた蝋燭
+                const cx = x - 130 + i * 18;
+                ctx.fillStyle = '#c8b898'; ctx.fillRect(cx, GROUND - 16, 5, 16);
+                if ((game.frame + i * 13) % 50 < 42) { ctx.fillStyle = '#ffb347'; ctx.fillRect(cx + 1, GROUND - 22, 3, 5); }
+            }
+        }
+
+        function drawWorld() {
+            const x0 = game.cameraX - 80, x1 = game.cameraX + W + 80;
+            for (let i = 0, x = 200; x < STAGE.arenaX - 60; i++, x += 420) {
+                if (x > x0 - 50 && x < x1) drawPillar(x, i % 3 === 1 ? 120 + (i * 73) % 140 : 0);
+            }
+            drawPillar(STAGE.arenaX + 60, 0);
+            drawPillar(STAGE.width - 110, 0);
+            drawStainedGlass(1320, 150, 92);
+            drawAltar(3240);
+
+            // 床
+            ctx.fillStyle = '#2a1e18'; ctx.fillRect(x0, GROUND, x1 - x0, H - GROUND);
+            ctx.fillStyle = '#1e1511';
+            for (let x = Math.floor(x0 / 64) * 64; x < x1; x += 64) ctx.fillRect(x, GROUND + 4, 2, H - GROUND);
+            ctx.fillStyle = '#4a3d36'; ctx.fillRect(x0, GROUND, x1 - x0, 3);
+
+            for (const pl of platforms) {
+                if (pl.x + pl.w < x0 || pl.x > x1) continue;
+                ctx.fillStyle = '#3a2b23'; ctx.fillRect(pl.x, pl.y, pl.w, 18);
+                ctx.fillStyle = '#5a463a'; ctx.fillRect(pl.x, pl.y, pl.w, 3);
+                ctx.fillStyle = '#2a1e18';
+                for (let x = pl.x + 8; x < pl.x + pl.w - 8; x += 26) ctx.fillRect(x, pl.y + 18, 10, 6);
+            }
+
+            if (game.bossLocked) {   // ボス部屋の鉄格子
+                ctx.fillStyle = '#1a1412';
+                for (let i = 0; i < 3; i++) ctx.fillRect(STAGE.arenaX - 4 + i * 10, 0, 5, GROUND);
+                ctx.fillRect(STAGE.arenaX - 6, 140, 30, 6); ctx.fillRect(STAGE.arenaX - 6, 320, 30, 6);
+            }
+        }
+
+        // ===== 描画: キャラクター(右向きのローカル座標で描いて左右反転する) =====
+        function withLocal(o, dir, fn) {
+            ctx.save();
+            ctx.translate(Math.round(o.x + o.w / 2), Math.round(o.y));
+            ctx.scale(dir, 1);
+            fn();
+            ctx.restore();
+        }
+
+        function colorFn(e, tele) {
+            const blink = tele && Math.floor(game.frame / 4) % 2 === 0;
+            return c => (e.flash > 0 ? '#ffffff' : blink ? '#ffe6c0' : c);
+        }
+
+        function drawBrute(e) {
+            const C = colorFn(e, e.state === 'windup');
+            withLocal(e, e.dir, () => {
+                let ang = 1.2;
+                if (e.state === 'windup') ang = 1.2 + (-3.4) * Math.min(1, (44 - e.t) / 20);
+                else if (e.state === 'swing') ang = 0.3;
+                else if (e.state === 'recover') ang = 1.3;
+                ctx.save(); ctx.translate(8, 26); ctx.rotate(ang);
+                ctx.fillStyle = C('#4a3a2a'); ctx.fillRect(0, -5, 56, 10);
+                ctx.fillStyle = C('#5a4a3a'); ctx.fillRect(44, -9, 16, 18);
+                ctx.restore();
+                ctx.fillStyle = C('#6b5a3a'); ctx.fillRect(-22, 16, 44, 48);
+                ctx.fillStyle = C('#3a2e22'); ctx.fillRect(-4, 2, 22, 20);
+                ctx.fillStyle = '#ffb347'; ctx.fillRect(10, 9, 4, 3);
+            });
+        }
+
+        function drawCaster(e) {
+            const C = colorFn(e, false);
+            withLocal(e, e.dir, () => {
+                ctx.fillStyle = C('#8a6f3c'); ctx.fillRect(-15, 14, 30, 42);
+                ctx.fillStyle = C('#5a4630'); ctx.fillRect(-10, 0, 20, 18);
+                ctx.fillStyle = '#120c08'; ctx.fillRect(-3, 6, 10, 9);
+                ctx.fillStyle = '#ffe28a'; ctx.fillRect(3, 9, 3, 2);
+                if (e.state === 'charge') {
+                    const r = 3 + ((34 - e.t) / 34) * 7;
+                    ctx.fillStyle = 'rgba(255,230,150,0.35)'; ctx.beginPath(); ctx.arc(16, 20, r + 6, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(16, 20, r, 0, Math.PI * 2); ctx.fill();
+                }
+            });
+        }
+
+        function drawBoss(e) {
+            if (e.state === 'dying') ctx.globalAlpha = Math.max(0, e.t / 100);
+            const tele = e.state === 'slamWind' || e.state === 'waveWind' || e.state === 'phaseShift';
+            const C = colorFn(e, tele);
+            const gold = e.phase === 2 ? '#ff8a3a' : '#c9a24a';
+            withLocal(e, e.dir, () => {
+                // 欠けた太陽の光輪
+                ctx.strokeStyle = C(gold); ctx.lineWidth = 4;
+                for (let i = 0; i < 12; i++) {
+                    if (i === 4 || i === 9) continue;
+                    const a = (i / 12) * Math.PI * 2;
+                    ctx.beginPath(); ctx.moveTo(Math.cos(a) * 26, 16 + Math.sin(a) * 26); ctx.lineTo(Math.cos(a) * 40, 16 + Math.sin(a) * 40); ctx.stroke();
+                }
+                // 灰の外套
+                ctx.fillStyle = C('#4a4038');
+                ctx.beginPath(); ctx.moveTo(-40, 30); ctx.lineTo(-48, 128); ctx.lineTo(48, 128); ctx.lineTo(40, 30); ctx.fill();
+                if (e.phase === 2) { ctx.fillStyle = '#ff6a2a'; ctx.fillRect(-48, 122, 96, 6); }
+                ctx.fillStyle = C('#7a6440'); ctx.fillRect(-26, 34, 52, 44);
+                ctx.fillStyle = C('#8a7450'); ctx.fillRect(-14, 4, 28, 26);
+                ctx.fillStyle = '#ffcf6a'; ctx.fillRect(-2, 14, 14, 3);
+                // 太陽の杖
+                let ang = 1.0;
+                if (e.state === 'slamWind') ang = -2.0;
+                else if (e.state === 'slam') ang = 0.9;
+                else if (e.state === 'slamRec') ang = 1.1;
+                else if (e.state === 'waveWind') ang = -1.57;
+                else if (e.state === 'waveRec') ang = 0.6;
+                ctx.save(); ctx.translate(22, 40); ctx.rotate(ang);
+                ctx.fillStyle = C('#5a4a3a'); ctx.fillRect(0, -4, 110, 8);
+                const glow = e.state === 'waveWind' ? 14 + (BP(e, 52, 36) - e.t) * 0.4 : 14;
+                ctx.fillStyle = C(gold); ctx.beginPath(); ctx.arc(110, 0, glow, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawPlayer() {
+            const p = player;
+            if (p.dodgeT > 0) {   // 回避の残像
+                ctx.globalAlpha = 0.25;
+                drawPlayerBody(p, p.x - p.dodgeDir * 18);
+                ctx.globalAlpha = 1;
+            }
+            if (p.iframes > 0 && p.dodgeT === 0 && !p.dead && Math.floor(p.iframes / 4) % 2 === 0) ctx.globalAlpha = 0.4;
+            drawPlayerBody(p, p.x);
+            ctx.globalAlpha = 1;
+        }
+
+        function drawPlayerBody(p, x) {
+            ctx.save();
+            ctx.translate(Math.round(x + p.w / 2), Math.round(p.y));
+            ctx.scale(p.facing, 1);
+            if (p.dead) { ctx.translate(0, 40); ctx.rotate(-Math.PI / 2); ctx.globalAlpha *= Math.max(0.3, p.deathT / 80); }
+            const crouch = p.dodgeT > 0 || p.exhausted > 0 ? 14 : 0;
+            ctx.fillStyle = '#3e4a5c'; ctx.fillRect(-14, 14 + crouch, 28, 42 - crouch);
+            ctx.fillStyle = '#5a6a80'; ctx.fillRect(-10, 18 + crouch, 20, 26 - crouch);
+            ctx.fillStyle = '#7f8ea3'; ctx.fillRect(-9, crouch, 18, 16);
+            ctx.fillStyle = '#1a1f28'; ctx.fillRect(1, 6 + crouch, 8, 3);
+
+            let ang = 2.0;   // 剣: 構えていないときは下げる
+            if (p.attackT >= 0) {
+                if (p.attackT < ATK.startup) ang = -1.6;
+                else if (p.attackT < ATK.startup + ATK.active) ang = -1.6 + ((p.attackT - ATK.startup + 1) / ATK.active) * 2.6;
+                else ang = 1.0;
+            }
+            ctx.save(); ctx.translate(6, 28 + crouch); ctx.rotate(ang);
+            ctx.fillStyle = '#cfd6e0'; ctx.fillRect(0, -2, 42, 4);
+            ctx.fillStyle = '#6a5030'; ctx.fillRect(-4, -4, 6, 8);
+            ctx.restore();
+            if (p.attackT >= ATK.startup && p.attackT < ATK.startup + ATK.active + 2) {
+                ctx.strokeStyle = 'rgba(232,238,255,0.8)'; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.arc(4, 24, 58, -1.2, 0.9); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawProjectiles() {
+            for (const pr of projectiles) {
+                if (pr.kind === 'orb') {
+                    const cx = pr.x + pr.w / 2, cy = pr.y + pr.h / 2;
+                    ctx.fillStyle = 'rgba(255,230,150,0.35)'; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fff4c8'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = 'rgba(255,211,106,0.85)'; ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
+                    ctx.fillStyle = '#fff6d8'; ctx.fillRect(pr.x + 8, pr.y + 8, pr.w - 16, pr.h - 8);
+                    const f = (game.frame >> 2) % 2 ? 6 : 0;
+                    ctx.fillStyle = 'rgba(255,170,60,0.8)';
+                    ctx.beginPath(); ctx.moveTo(pr.x, pr.y); ctx.lineTo(pr.x + pr.w / 2, pr.y - 14 - f); ctx.lineTo(pr.x + pr.w, pr.y); ctx.fill();
+                }
+            }
+        }
+
+        function drawParticles() {
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.max);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.s, p.s);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawAsh() {
+            for (const a of ash) {
+                ctx.fillStyle = a.ember ? 'rgba(255,150,60,0.7)' : 'rgba(150,140,130,0.45)';
+                ctx.fillRect(a.x, a.y, a.s, a.s);
+            }
+        }
+
+        // ===== 描画: HUD・文章 =====
+        function bar(x, y, w, h, v, bg, fg) {
+            ctx.fillStyle = '#0b0807'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+            ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = fg; ctx.fillRect(x, y, Math.max(0, w * v), h);
+        }
+
+        function drawHUD() {
+            const p = player;
+            bar(20, 18, 240, 14, p.hp / p.maxHp, '#3a0e0e', '#c33a2a');
+            const blink = p.exhausted > 0 && game.frame % 10 < 5;
+            bar(20, 38, 200, 9, p.stamina / p.maxStamina, '#2a2214', blink ? '#6a4a1a' : '#c9a24a');
+
+            const boss = enemies.find(e => e.type === 'boss');
+            if (game.bossLocked && boss && boss.state !== 'intro') {
+                const w = 560, x = (W - w) / 2, y = H - 30;
+                ctx.font = `15px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#c9a24a';
+                ctx.fillText(TEXT.bossName, W / 2, y - 8);
+                bar(x, y, w, 10, boss.hp / boss.maxHp, '#2a1a10', boss.phase === 2 ? '#d0602a' : '#b08a3a');
+            }
+        }
+
+        function fadeAlpha(t, total) { return Math.max(0, Math.min(1, t / 50, (total - t) / 40)); }
+
+        function drawTexts() {
+            ctx.textAlign = 'center';
+            if (game.introT > 0) {
+                ctx.globalAlpha = fadeAlpha(game.introT, 330);
+                ctx.font = `bold 26px ${SERIF}`; ctx.fillStyle = '#d8b464';
+                ctx.fillText(TEXT.stageName, W / 2, 112);
+                ctx.font = `16px ${SERIF}`; ctx.fillStyle = '#d0c4b0';
+                ctx.fillText(TEXT.stageIntro, W / 2, 146);
+            }
+            if (game.bannerT > 0) {
+                ctx.globalAlpha = fadeAlpha(game.bannerT, 170);
+                ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, H / 2 - 64, W, 112);
+                ctx.font = `bold 36px ${SERIF}`; ctx.fillStyle = '#e0b450';
+                ctx.fillText(TEXT.bossName, W / 2, H / 2 - 8);
+                ctx.font = `16px ${SERIF}`; ctx.fillStyle = '#a89a88';
+                ctx.fillText(TEXT.bossTitle, W / 2, H / 2 + 26);
+            }
+            ctx.globalAlpha = 1;
+        }
+
         function render() {
             ctx.save();
-
-            // Screen shake
-            if (game.shakeTimer > 0) {
-                ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            if (game.shake > 0 && game.state === 'playing') {
+                const m = Math.min(game.shake, 12) * 0.6;
+                ctx.translate(Math.round((Math.random() - 0.5) * m * 2), Math.round((Math.random() - 0.5) * m * 2));
             }
-
-            // Sky gradient (dark fantasy)
-            const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            skyGradient.addColorStop(0, '#0a0a1a');
-            skyGradient.addColorStop(0.5, '#1a1a2e');
-            skyGradient.addColorStop(1, '#2a1a2e');
-            ctx.fillStyle = skyGradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.translate(-game.cameraX, 0);
-
-            // Moon (dark fantasy atmosphere)
-            ctx.fillStyle = '#c4c4d4';
-            ctx.beginPath();
-            ctx.arc(600 - game.cameraX * 0.3, 80, 40, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#1a1a2e';
-            ctx.beginPath();
-            ctx.arc(615 - game.cameraX * 0.3, 70, 35, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Buildings (background)
-            for (const b of buildings) {
-                ctx.fillStyle = b.color;
-                ctx.fillRect(b.x, game.groundY - b.height, b.width, b.height);
-                // Windows
-                ctx.fillStyle = '#3a2a1a';
-                for (let wy = game.groundY - b.height + 20; wy < game.groundY - 20; wy += 40) {
-                    for (let wx = b.x + 10; wx < b.x + b.width - 10; wx += 25) {
-                        if (Math.random() > 0.7) {
-                            ctx.fillRect(wx, wy, 8, 12);
-                        }
-                    }
-                }
-            }
-
-            // Platforms
-            for (const p of platforms) {
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.width, p.height);
-                ctx.fillStyle = '#4a4a5a';
-                ctx.fillRect(p.x, p.y, p.width, 3);
-            }
-
-            // Ground detail
-            ctx.fillStyle = '#1a1a2a';
-            for (let x = 0; x < game.worldWidth; x += 40) {
-                ctx.fillRect(x, game.groundY + 10, 20, 5);
-            }
-
-            // Projectiles
-            for (const p of projectiles) {
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x + 8, p.y + 8, 8, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.beginPath();
-                ctx.arc(p.x + 8, p.y + 8, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Enemies
+            drawBackground();
+            ctx.save();
+            ctx.translate(-Math.round(game.cameraX), 0);
+            drawWorld();
             for (const e of enemies) {
-                if (e.hp <= 0) continue;
-
-                if (e.hitFlash > 0) {
-                    ctx.fillStyle = '#fff';
-                } else {
-                    ctx.fillStyle = e.color;
-                }
-
-                if (e.type === 'cultist') {
-                    // Hooded cultist
-                    ctx.fillRect(e.x + 6, e.y, e.width - 12, 20); // hood
-                    ctx.fillRect(e.x, e.y + 20, e.width, e.height - 20); // body
-                    // Eyes (glowing)
-                    ctx.fillStyle = '#ff0000';
-                    ctx.fillRect(e.x + 10, e.y + 8, 4, 4);
-                    ctx.fillRect(e.x + e.width - 14, e.y + 8, 4, 4);
-                }
-                else if (e.type === 'flyer') {
-                    // Flying creature
-                    ctx.beginPath();
-                    ctx.ellipse(e.x + e.width / 2, e.y + e.height / 2, e.width / 2, e.height / 2, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    // Wings
-                    ctx.fillStyle = e.hitFlash > 0 ? '#fff' : '#8b6914';
-                    ctx.beginPath();
-                    ctx.moveTo(e.x, e.y + e.height / 2);
-                    ctx.lineTo(e.x - 15, e.y);
-                    ctx.lineTo(e.x + 5, e.y + e.height / 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.moveTo(e.x + e.width, e.y + e.height / 2);
-                    ctx.lineTo(e.x + e.width + 15, e.y);
-                    ctx.lineTo(e.x + e.width - 5, e.y + e.height / 2);
-                    ctx.fill();
-                    // Eye
-                    ctx.fillStyle = '#ff0000';
-                    ctx.fillRect(e.x + e.width / 2 - 3, e.y + 8, 6, 6);
-                }
-                else if (e.type === 'boss') {
-                    // Boss - Sun Guardian
-                    ctx.fillStyle = e.hitFlash > 0 ? '#fff' : e.color;
-                    ctx.fillRect(e.x + 10, e.y, e.width - 20, 30); // head
-                    ctx.fillRect(e.x, e.y + 30, e.width, e.height - 30); // body
-                    // Sun crown
-                    ctx.fillStyle = '#ffcc00';
-                    for (let i = 0; i < 8; i++) {
-                        const angle = (i / 8) * Math.PI * 2;
-                        const cx = e.x + e.width / 2 + Math.cos(angle) * 35;
-                        const cy = e.y + 15 + Math.sin(angle) * 35;
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                    // Eyes
-                    ctx.fillStyle = '#fff';
-                    ctx.fillRect(e.x + 20, e.y + 10, 10, 8);
-                    ctx.fillRect(e.x + e.width - 30, e.y + 10, 10, 8);
-                    ctx.fillStyle = '#ff0000';
-                    ctx.fillRect(e.x + 22, e.y + 12, 6, 4);
-                    ctx.fillRect(e.x + e.width - 28, e.y + 12, 6, 4);
-                }
-
-                // Enemy health bar
-                if (e.type !== 'boss' && e.hp < e.maxHp) {
-                    const barWidth = e.width;
-                    const barY = e.y - 10;
-                    ctx.fillStyle = '#2a1a1a';
-                    ctx.fillRect(e.x, barY, barWidth, 4);
-                    ctx.fillStyle = '#cd3333';
-                    ctx.fillRect(e.x, barY, barWidth * (e.hp / e.maxHp), 4);
-                }
+                if (e.type === 'brute') drawBrute(e);
+                else if (e.type === 'caster') drawCaster(e);
+                else drawBoss(e);
             }
-
-            // Player
-            if (player.invincible > 0 && Math.floor(player.invincible / 5) % 2 === 0) {
-                ctx.globalAlpha = 0.5;
-            }
-            ctx.fillStyle = player.color;
-            // Body
-            ctx.fillRect(player.x + 4, player.y + 15, player.width - 8, player.height - 15);
-            // Head
-            ctx.fillRect(player.x + 8, player.y, player.width - 16, 18);
-            // Eye
-            ctx.fillStyle = '#fff';
-            const eyeX = player.facing === 1 ? player.x + player.width - 14 : player.x + 8;
-            ctx.fillRect(eyeX, player.y + 6, 6, 6);
-            ctx.fillStyle = '#000';
-            ctx.fillRect(eyeX + (player.facing === 1 ? 3 : 0), player.y + 8, 3, 3);
-            ctx.globalAlpha = 1.0;
-
-            // Sword attack effect
-            if (player.attackTimer > 0) {
-                const progress = 1 - player.attackTimer / 15;
-                ctx.strokeStyle = '#e0e0ff';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                const startAngle = player.facing === 1 ? -Math.PI / 4 : Math.PI + Math.PI / 4;
-                const endAngle = player.facing === 1 ? Math.PI / 4 : Math.PI - Math.PI / 4;
-                const radius = 40 + progress * 20;
-                const centerX = player.x + player.width / 2;
-                const centerY = player.y + player.height / 2;
-                ctx.arc(centerX, centerY, radius,
-                    player.facing === 1 ? -0.5 : Math.PI - 0.5,
-                    player.facing === 1 ? 0.5 : Math.PI + 0.5);
-                ctx.stroke();
-                // Sword
-                ctx.strokeStyle = '#c0c0d0';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                const swordAngle = player.facing === 1 ? -0.3 + progress * 0.6 : Math.PI + 0.3 - progress * 0.6;
-                ctx.lineTo(centerX + Math.cos(swordAngle) * 50, centerY + Math.sin(swordAngle) * 50);
-                ctx.stroke();
-            }
-
-            // Blood particles
-            for (const p of bloodParticles) {
-                ctx.globalAlpha = p.life / 50;
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
-            }
-            ctx.globalAlpha = 1.0;
-
-            // Regular particles
-            for (const p of particles) {
-                ctx.globalAlpha = p.life / 35;
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
-            }
-            ctx.globalAlpha = 1.0;
-
+            drawProjectiles();
+            drawPlayer();
+            drawParticles();
             ctx.restore();
-
-            // Boss intro text
-            const boss = enemies.find(e => e.type === 'boss');
-            if (boss && game.cameraX > 2200 && game.state === 'playing') {
-                ctx.fillStyle = 'rgba(0,0,0,0.7)';
-                ctx.fillRect(0, canvas.height / 2 - 60, canvas.width, 120);
-                ctx.fillStyle = '#ff6b00';
-                ctx.font = 'bold 32px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText('太陽の守護者', canvas.width / 2, canvas.height / 2 - 10);
-                ctx.fillStyle = '#aaa';
-                ctx.font = '16px monospace';
-                ctx.fillText('— 城下町を焼き尽くす者 —', canvas.width / 2, canvas.height / 2 + 25);
-            }
+            drawAsh();
+            ctx.restore();
+            if (game.state !== 'title') { drawHUD(); drawTexts(); }
         }
 
-        // ===== Main Loop =====
-        function loop() {
-            update();
+        // ===== メインループ(1/60 秒ごとの固定ステップ) =====
+        let last = performance.now(), acc = 0;
+        function loop(now) {
+            acc += Math.min(now - last, 250);
+            last = now;
+            while (acc >= STEP) {
+                update();
+                pressed.clear();
+                acc -= STEP;
+            }
             render();
             requestAnimationFrame(loop);
         }
 
-        spawnEnemies();
-        loop();
+        resetGame();
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
